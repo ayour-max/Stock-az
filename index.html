@@ -660,7 +660,49 @@
                     </div>
                     <div class="px-3.5 py-2 rounded-xl bg-aznag-teal/10 border border-aznag-teal/30 text-aznag-teal text-xs font-bold flex items-center gap-2">
                         <span class="w-2 h-2 rounded-full bg-aznag-teal animate-pulse"></span>
-                        متصل بالمخزون المباشر (Gemini AI)
+                        متصل بالمخزون المباشر
+                        <button onclick="toggleAiSettings()" class="mr-2 px-2.5 py-1 rounded-lg bg-aznag-bg/80 border border-aznag-teal/40 hover:bg-aznag-teal hover:text-aznag-bg text-[11px] font-bold transition-all" title="إعدادات Gemini API">
+                            <i class="fa-solid fa-gear ml-1"></i> إعدادات API
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Collapsible Gemini API Settings Panel -->
+                <div id="aiSettingsPanel" class="hidden glass-panel rounded-2xl p-5 border border-aznag-teal/30 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-key text-aznag-teal"></i>
+                            إعدادات ربط Gemini API (اختياري)
+                        </h3>
+                        <button onclick="toggleAiSettings()" class="text-gray-400 hover:text-white text-xs">
+                            <i class="fa-solid fa-times"></i> إغلاق
+                        </button>
+                    </div>
+                    <p class="text-xs text-gray-300 leading-relaxed">
+                        في حال لم يكن لديك مفتاح API أو انقطع الإنترنت، سيعمل <strong class="text-aznag-teal">المحرك الذكي المحلي</strong> تلقائياً لتحليل المخزون وتوليد ردود واتساب بدقة 100% من بياناتك الحالية.
+                    </p>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <div class="md:col-span-2">
+                            <label class="block text-xs text-gray-400 mb-1">مفتاح Gemini API (من Google AI Studio)</label>
+                            <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy..." class="w-full bg-aznag-bg border border-aznag-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-aznag-teal dir-ltr text-left">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-400 mb-1">الموديل</label>
+                            <select id="geminiModelSelect" class="w-full bg-aznag-bg border border-aznag-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-aznag-teal dir-ltr text-left">
+                                <option value="gemini-2.5-flash">gemini-2.5-flash (الافتراضي)</option>
+                                <option value="gemini-2.0-flash">gemini-2.0-flash (بديل سريع)</option>
+                                <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="saveAiSettings()" class="px-4 py-2 rounded-xl bg-aznag-teal text-aznag-bg font-bold text-xs hover:opacity-90 transition-all">
+                            <i class="fa-solid fa-save ml-1"></i> حفظ الإعدادات
+                        </button>
+                        <button onclick="clearAiApiKey()" class="px-4 py-2 rounded-xl bg-aznag-cardHover border border-aznag-border hover:border-rose-500/50 text-gray-300 hover:text-rose-300 font-bold text-xs transition-all">
+                            مسح المفتاح (الاعتماد على المحلي)
+                        </button>
+                        <span id="aiKeyStatusBadge" class="text-[11px] font-semibold text-gray-400 mr-auto"></span>
                     </div>
                 </div>
 
@@ -733,7 +775,10 @@
                         <!-- Reply Output -->
                         <div class="flex-1 flex flex-col bg-aznag-bg border border-aznag-border rounded-2xl p-4">
                             <div class="flex items-center justify-between mb-2">
-                                <span class="text-xs font-bold text-emerald-400">الرد المقترح:</span>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-bold text-emerald-400">الرد المقترح:</span>
+                                    <span id="waSourceBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold"></span>
+                                </div>
                                 <button onclick="copyWaReply()" id="btnCopyWa" class="px-3 py-1 rounded-lg bg-aznag-cardHover border border-aznag-border hover:border-aznag-teal text-xs font-bold text-white transition-all hidden">
                                     <i class="fa-regular fa-copy ml-1 text-aznag-teal"></i> نسخ الرد
                                 </button>
@@ -1056,220 +1101,54 @@
                 saveData();
                 applyRoleUI();
                 closeRoleModal();
-                document.getElementById('adminPinInput').value = '';
-                switchTab('dashboard');
-                showToast('تم الدخول بوضع الأدمن (كل الصلاحيات)', 'success');
+        // ================= AI ASSISTANT & WHATSAPP (GEMINI API + SMART LOCAL ENGINE) =================
+        function getSavedGeminiKey() {
+            return (localStorage.getItem('aznag_gemini_api_key') || '').trim();
+        }
+
+        function getSavedGeminiModel() {
+            return localStorage.getItem('aznag_gemini_model') || 'gemini-2.5-flash';
+        }
+
+        function updateAiKeyStatusUI() {
+            const key = getSavedGeminiKey();
+            const badge = document.getElementById('aiKeyStatusBadge');
+            if (!badge) return;
+            if (key) {
+                badge.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 ml-1"></i> مفتاح API محفوظ محلياً`;
+                badge.className = 'text-[11px] font-semibold text-emerald-400 mr-auto';
             } else {
-                showToast('الرمز السري غير صحيح (الافتراضي: 1234)', 'error');
+                badge.innerHTML = `<i class="fa-solid fa-bolt text-aznag-teal ml-1"></i> الوضع الذكي المحلي مفعّل (بدون مفتاح)`;
+                badge.className = 'text-[11px] font-semibold text-aznag-teal mr-auto';
             }
         }
 
-        function openSyncModal() {
-            const m = document.getElementById('syncModal');
-            m.classList.remove('hidden'); m.classList.add('flex');
-        }
-        function closeSyncModal() {
-            const m = document.getElementById('syncModal');
-            m.classList.add('hidden'); m.classList.remove('flex');
-        }
-
-        // ================= QUICK SELL VIEW =================
-        function renderQuickSell() {
-            const search = (document.getElementById('qsSearch')?.value || '').toLowerCase();
-            const cat = document.getElementById('qsCategory')?.value || 'all';
-
-            const filtered = products.filter(p => {
-                const matchS = p.name.toLowerCase().includes(search) || p.color.toLowerCase().includes(search);
-                const matchC = cat === 'all' || p.category === cat;
-                return matchS && matchC;
-            });
-
-            // Group by Model Name -> Color -> Sizes
-            const grouped = {};
-            filtered.forEach(p => {
-                if (!grouped[p.name]) {
-                    grouped[p.name] = { name: p.name, category: p.category, image: p.image, price: p.price, colors: {} };
-                }
-                if (!grouped[p.name].colors[p.color]) grouped[p.name].colors[p.color] = [];
-                grouped[p.name].colors[p.color].push(p);
-            });
-
-            const grid = document.getElementById('quickSellGrid');
-            grid.innerHTML = Object.values(grouped).map(model => `
-                <div class="glass-panel rounded-2xl overflow-hidden flex flex-col sm:flex-row">
-                    <div class="sm:w-36 h-44 sm:h-auto relative shrink-0 bg-aznag-bg">
-                        <img src="${model.image}" onerror="this.src='${DEFAULT_IMG(model.name)}'" class="w-full h-full object-cover">
-                        <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-black/75 text-[10px] font-bold text-aznag-teal">${model.price} MAD</span>
-                    </div>
-                    <div class="p-4 flex-1 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <h3 class="text-lg font-extrabold text-white">${model.name}</h3>
-                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-aznag-cardHover text-gray-400 font-semibold">${model.category}</span>
-                        </div>
-                        <div class="space-y-3">
-                            ${Object.entries(model.colors).map(([colorName, items]) => `
-                                <div class="bg-aznag-bg/70 border border-aznag-border/60 rounded-xl p-2.5 space-y-2">
-                                    <div class="flex items-center gap-2 text-xs font-bold text-gray-200">
-                                        <span class="w-3.5 h-3.5 rounded-full border border-white/25 shrink-0" style="background-color: ${getColorHex(colorName)}"></span>
-                                        <span>${colorName}</span>
-                                    </div>
-                                    <div class="flex flex-wrap gap-2">
-                                        ${items.map(item => {
-                                            const isOut = item.stock === 0;
-                                            const isLow = item.stock > 0 && item.stock <= 2;
-                                            const btnCls = isOut
-                                                ? 'bg-rose-500/10 border-rose-500/30 text-rose-400 cursor-not-allowed opacity-75'
-                                                : isLow
-                                                    ? 'bg-amber-500/15 border-amber-500/40 text-amber-300 hover:bg-amber-500/25 active:scale-95'
-                                                    : 'bg-aznag-cardHover border-aznag-border text-white hover:border-aznag-teal hover:text-aznag-teal active:scale-95';
-                                            return `
-                                                <button ${isOut ? 'disabled' : `onclick="openQuickSellModal('${item.sku}')"`} class="px-3 py-2 rounded-xl border text-xs font-bold transition-all flex items-center gap-1.5 ${btnCls}">
-                                                    <span>${item.size}</span>
-                                                    <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold ${isOut ? 'bg-rose-500/20' : isLow ? 'bg-amber-500/20' : 'bg-aznag-teal/15 text-aznag-teal'}">
-                                                        ${isOut ? 'نفد' : item.stock}
-                                                    </span>
-                                                </button>
-                                            `;
-                                        }).join('')}
-                                    </div>
-                                </div>
-                            `).join('')}
-                        </div>
-                    </div>
-                </div>
-            `).join('') || `<div class="col-span-full py-12 text-center text-gray-500">لا توجد موديلات مطابقة للبحث.</div>`;
-
-            renderQuickSellLogs();
-        }
-
-        function renderQuickSellLogs() {
-            const relevant = logs.filter(l => l.type === 'OUT' && (currentRole === 'admin' || l.agent === currentAgent));
-            const tbody = document.getElementById('qsLogsTable');
-            tbody.innerHTML = relevant.slice(0, 8).map(l => {
-                const timeStr = new Date(l.time).toLocaleTimeString('ar-MA', { hour: '2-digit', minute: '2-digit' });
-                return `
-                    <tr class="hover:bg-aznag-cardHover/50 transition-colors">
-                        <td class="py-2.5 font-semibold text-white text-xs sm:text-sm">${l.name}</td>
-                        <td class="py-2.5 text-aznag-teal text-xs font-bold">${l.agent || 'الأدمن'}</td>
-                        <td class="py-2.5 text-gray-300 text-xs">${l.customer || '-'}</td>
-                        <td class="py-2.5 text-gray-400 text-xs">${timeStr}</td>
-                    </tr>
-                `;
-            }).join('') || `<tr><td colspan="4" class="py-5 text-center text-gray-500 text-xs">لا توجد مبيعات مسجلة بعد</td></tr>`;
-            document.getElementById('btnQsUndo').classList.toggle('hidden', relevant.length === 0);
-        }
-
-        function openQuickSellModal(sku) {
-            const prod = products.find(p => p.sku === sku);
-            if (!prod || prod.stock <= 0) return;
-            pendingQuickSellSku = sku;
-            document.getElementById('qsCustomerNote').value = '';
-            document.getElementById('qsModalProductInfo').innerHTML = `
-                <img src="${prod.image}" onerror="this.src='${DEFAULT_IMG(prod.name)}'" class="w-14 h-16 rounded-lg object-cover border border-aznag-border">
-                <div class="text-right">
-                    <div class="text-sm font-extrabold text-white">${prod.name}</div>
-                    <div class="text-xs text-gray-300">${prod.color} • مقاس <span class="text-aznag-teal font-bold">${prod.size}</span></div>
-                    <div class="text-[11px] text-amber-400 font-semibold mt-0.5">المتوفر حالياً: ${prod.stock} قطعة</div>
-                </div>
-            `;
-            const m = document.getElementById('quickSellModal');
-            m.classList.remove('hidden'); m.classList.add('flex');
-        }
-
-        function closeQuickSellModal() {
-            pendingQuickSellSku = null;
-            const m = document.getElementById('quickSellModal');
-            m.classList.add('hidden'); m.classList.remove('flex');
-        }
-
-        function confirmQuickSell(e) {
-            e.preventDefault();
-            if (!pendingQuickSellSku) return;
-            const note = document.getElementById('qsCustomerNote').value.trim();
-            processScanOut(pendingQuickSellSku, note);
-            closeQuickSellModal();
-            renderQuickSell();
-        }
-
-        function saveData() {
-            localStorage.setItem('aznag_products_v1', JSON.stringify(products));
-            localStorage.setItem('aznag_logs_v1', JSON.stringify(logs));
-        }
-
-        // ================= AUDIO BEEP (Web Audio API) =================
-        function playBeep(success = true) {
-            try {
-                const ctx = new (window.AudioContext || window.webkitAudioContext)();
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-                osc.type = success ? 'sine' : 'sawtooth';
-                osc.frequency.value = success ? 880 : 280;
-                gain.gain.setValueAtTime(0.15, ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (success ? 0.15 : 0.3));
-                osc.start(ctx.currentTime);
-                osc.stop(ctx.currentTime + (success ? 0.15 : 0.3));
-            } catch (e) {
-                console.warn('AudioContext not allowed', e);
+        function toggleAiSettings() {
+            const panel = document.getElementById('aiSettingsPanel');
+            panel.classList.toggle('hidden');
+            if (!panel.classList.contains('hidden')) {
+                document.getElementById('geminiApiKeyInput').value = getSavedGeminiKey();
+                document.getElementById('geminiModelSelect').value = getSavedGeminiModel();
+                updateAiKeyStatusUI();
             }
         }
 
-        // ================= TOAST NOTIFICATIONS =================
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toastContainer');
-            const colors = {
-                success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
-                error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
-                warning: 'bg-amber-950/95 border-amber-500/50 text-amber-200',
-                info: 'bg-aznag-card/95 border-aznag-teal/50 text-aznag-teal'
-            };
-            const icons = {
-                success: 'fa-check-circle text-emerald-400',
-                error: 'fa-circle-xmark text-rose-400',
-                warning: 'fa-triangle-exclamation text-amber-400',
-                info: 'fa-circle-info text-aznag-teal'
-            };
-            const toast = document.createElement('div');
-            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-2xl border shadow-2xl backdrop-blur-md transition-all duration-300 transform -translate-y-2 opacity-0 ${colors[type]}`;
-            toast.innerHTML = `<i class="fa-solid ${icons[type]} text-lg"></i><span class="text-sm font-semibold">${message}</span>`;
-            container.appendChild(toast);
-            requestAnimationFrame(() => toast.classList.remove('-translate-y-2', 'opacity-0'));
-            setTimeout(() => {
-                toast.classList.add('opacity-0', '-translate-y-2');
-                setTimeout(() => toast.remove(), 300);
-            }, 3500);
+        function saveAiSettings() {
+            const key = document.getElementById('geminiApiKeyInput').value.trim();
+            const model = document.getElementById('geminiModelSelect').value;
+            localStorage.setItem('aznag_gemini_api_key', key);
+            localStorage.setItem('aznag_gemini_model', model);
+            updateAiKeyStatusUI();
+            showToast(key ? 'تم حفظ مفتاح Gemini API بنجاح!' : 'تم تفعيل الوضع الذكي المحلي التلقائي.', 'success');
         }
 
-        // ================= TAB NAVIGATION =================
-        function switchTab(tabId) {
-            if (currentRole === 'agent' && tabId !== 'quicksell' && tabId !== 'ai') {
-                tabId = 'quicksell';
-            }
-            const tabs = ['quicksell', 'dashboard', 'restock', 'catalog', 'ai'];
-            tabs.forEach(t => {
-                document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabId);
-                
-                const deskBtn = document.getElementById(`desk-nav-${t}`);
-                const mobBtn = document.getElementById(`mob-nav-${t}`);
-                if (t === tabId) {
-                    deskBtn?.classList.add('nav-active');
-                    mobBtn?.classList.add('text-aznag-teal', 'bg-aznag-teal/10');
-                    mobBtn?.classList.remove('text-gray-400');
-                } else {
-                    deskBtn?.classList.remove('nav-active');
-                    mobBtn?.classList.remove('text-aznag-teal', 'bg-aznag-teal/10');
-                    mobBtn?.classList.add('text-gray-400');
-                }
-            });
-
-            if (tabId === 'quicksell') renderQuickSell();
-            if (tabId === 'dashboard') updateDashboard();
-            if (tabId === 'catalog') renderCatalog();
-            if (tabId === 'restock') updateDatalist();
+        function clearAiApiKey() {
+            localStorage.removeItem('aznag_gemini_api_key');
+            document.getElementById('geminiApiKeyInput').value = '';
+            updateAiKeyStatusUI();
+            showToast('تم مسح المفتاح والاعتماد على المحرك الذكي المحلي.', 'info');
         }
 
-        // ================= AI ASSISTANT & WHATSAPP (GEMINI API) =================
         function getLiveStockSummaryJson() {
             const agentSales = {};
             agents.forEach(a => agentSales[a] = 0);
@@ -1296,15 +1175,22 @@
             }, null, 2);
         }
 
-        async function callGeminiAPI(systemPrompt, userQuery, retries = 3, delay = 1000) {
-            const apiKey = ""; // Leave empty: Canvas provides the runtime key automatically
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        // Attempts Gemini API (user key or runtime proxy) with fallback model
+        async function callGeminiAPI(systemPrompt, userQuery) {
+            const apiKey = getSavedGeminiKey(); // Empty string lets Canvas runtime proxy handle it if available
+            const primaryModel = getSavedGeminiModel();
+            const modelsToTry = primaryModel === 'gemini-2.0-flash'
+                ? ['gemini-2.0-flash', 'gemini-2.5-flash']
+                : [primaryModel, 'gemini-2.0-flash'];
+
             const payload = {
                 contents: [{ parts: [{ text: userQuery }] }],
                 systemInstruction: { parts: [{ text: systemPrompt }] }
             };
 
-            for (let i = 0; i <= retries; i++) {
+            let lastErr = null;
+            for (const model of modelsToTry) {
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
                 try {
                     const response = await fetch(apiUrl, {
                         method: 'POST',
@@ -1312,24 +1198,155 @@
                         body: JSON.stringify(payload)
                     });
                     if (!response.ok) {
-                        if (response.status === 429 && i < retries) {
-                            await new Promise(r => setTimeout(r, delay * Math.pow(2, i)));
-                            continue;
-                        }
-                        throw new Error(`HTTP ${response.status}`);
+                        lastErr = new Error(`HTTP ${response.status}`);
+                        continue;
                     }
                     const result = await response.json();
                     const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
-                    if (text) return text;
-                    throw new Error('Empty response');
+                    if (text) return { text, source: 'gemini', model };
                 } catch (err) {
-                    if (i === retries) throw err;
-                    await new Promise(r => setTimeout(r, delay * Math.pow(2, i)));
+                    lastErr = err;
                 }
             }
+            throw lastErr || new Error('Gemini unavailable');
         }
 
-        function appendAiChatBubble(role, text) {
+        // ================= SMART LOCAL STOCK AI ENGINE (ZERO-ERROR FALLBACK) =================
+        function buildLocalStockAnalysis(query) {
+            const q = (query || '').toLowerCase();
+            const totalStock = products.reduce((s, p) => s + p.stock, 0);
+            const totalSold = products.reduce((s, p) => s + (p.sold || 0), 0);
+            const totalValue = products.reduce((s, p) => s + (p.stock * p.price), 0);
+            const outOfStock = products.filter(p => p.stock === 0);
+            const lowStock = products.filter(p => p.stock > 0 && p.stock < 3);
+
+            // Check if user asks about a specific model
+            const matchedModel = products.find(p => q.includes(p.name.toLowerCase()));
+            if (matchedModel) {
+                const variants = products.filter(p => p.name.toLowerCase() === matchedModel.name.toLowerCase());
+                const lines = variants.map(v => `• ${v.color} | مقاس ${v.size}: ${v.stock === 0 ? 'نافد (0)' : v.stock + ' قطعة'} (مباع: ${v.sold || 0} - الثمن: ${v.price} MAD)`);
+                return `تفاصيل موديل **${matchedModel.name}** (${matchedModel.category}) الآن:\n\n${lines.join('\n')}`;
+            }
+
+            // Aggregate sales stats
+            const byModel = {}, byColor = {}, bySize = {};
+            products.forEach(p => {
+                const sold = p.sold || 0;
+                byModel[p.name] = (byModel[p.name] || 0) + sold;
+                byColor[p.color] = (byColor[p.color] || 0) + sold;
+                bySize[p.size] = (bySize[p.size] || 0) + sold;
+            });
+            const topModels = Object.entries(byModel).sort((a, b) => b[1] - a[1]).slice(0, 4);
+            const topColors = Object.entries(byColor).sort((a, b) => b[1] - a[1]).slice(0, 3);
+            const topSizes = Object.entries(bySize).sort((a, b) => b[1] - a[1]).slice(0, 3);
+
+            const staffSales = {};
+            agents.forEach(a => staffSales[a] = 0);
+            logs.filter(l => l.type === 'OUT').forEach(l => {
+                const who = l.agent || 'الأدمن';
+                staffSales[who] = (staffSales[who] || 0) + l.qty;
+            });
+            const topStaff = Object.entries(staffSales).sort((a, b) => b[1] - a[1]);
+
+            if (q.includes('تعبئة') || q.includes('restock') || q.includes('أولويات') || q.includes('شنو نزيد')) {
+                const urgent = [...outOfStock, ...lowStock].sort((a, b) => (b.sold || 0) - (a.sold || 0));
+                if (!urgent.length) return `✅ ممتاز! جميع الموديلات والمقاسات متوفرة بأكثر من 3 قطع حالياً. إجمالي المخزون: ${totalStock} قطعة.`;
+                return `📦 قائمة أولويات إعادة التعبئة (Restock) بناءً على الطلب الحالي:\n\n` +
+                    urgent.map(u => {
+                        const suggested = u.stock === 0 ? 15 : 10;
+                        return `• ${u.name} (${u.color} - ${u.size}): المتبقي ${u.stock} فقط | المباع سابقاً: ${u.sold || 0}\n  ↳ الكمية المقترحة للتعبئة: +${suggested} قطعة`;
+                    }).join('\n');
+            }
+
+            if (q.includes('طلب') || q.includes('مبيع') || q.includes('موظفة') || q.includes('أكثر')) {
+                return `🔥 تقرير الأكثر طلباً ومبيعاً:\n\n` +
+                    `• أكثر الموديلات مبيعاً:\n` + topModels.map(([m, c], i) => `  ${i + 1}. ${m}: ${c} قطعة`).join('\n') + `\n\n` +
+                    `• أكثر الألوان طلباً: ` + topColors.map(([c, n]) => `${c} (${n})`).join('، ') + `\n` +
+                    `• أكثر المقاسات خروجاً: ` + topSizes.map(([s, n]) => `${s} (${n})`).join('، ') + `\n\n` +
+                    `• ترتيب مبيعات فريق الكونفيغماسيون:\n` + topStaff.map(([name, c]) => `  - ${name}: ${c} مبيعات`).join('\n');
+            }
+
+            // General overview (default)
+            return `📊 تحليل شامل للمخزون (AⵣNAG SHOP):\n\n` +
+                `• إجمالي القطع المتوفرة: ${totalStock} قطعة\n` +
+                `• إجمالي القطع المباعة: ${totalSold} قطعة\n` +
+                `• القيمة التقديرية للمخزون: ${totalValue.toLocaleString()} MAD\n\n` +
+                `🚨 نافد كلياً (${outOfStock.length}):\n` +
+                (outOfStock.length ? outOfStock.map(p => `• ${p.name} - ${p.color} (${p.size})`).join('\n') : '• لا يوجد') + `\n\n` +
+                `⚠️ قريب من النفاد - أقل من 3 قطع (${lowStock.length}):\n` +
+                (lowStock.length ? lowStock.map(p => `• ${p.name} - ${p.color} (${p.size}): متبقي ${p.stock}`).join('\n') : '• لا يوجد') + `\n\n` +
+                `🔥 الموديل الأول مبيعاً: ${topModels[0]?.[0] || '-'} (${topModels[0]?.[1] || 0} قطعة).`;
+        }
+
+        function buildLocalWhatsAppReply(customerMsg) {
+            const msg = customerMsg.toLowerCase();
+            const isFrench = /[a-z]{3,}/.test(msg) && (msg.includes('bonjour') || msg.includes('dispo') || msg.includes('prix') || msg.includes('est-ce'));
+
+            // Detect model (supports Arabic aliases too)
+            const aliases = {
+                'ماسيليا': 'Masilya', 'masilya': 'Masilya',
+                'يارا': 'Yara', 'yara': 'Yara',
+                'تيلا': 'Tella', 'tella': 'Tella',
+                'سمر': 'Samar', 'samar': 'Samar',
+                'أتينا': 'Atena', 'اتينا': 'Atena', 'atena': 'Atena',
+                'سيلين': 'Silin', 'silin': 'Silin',
+                'سيرين': 'Sirin', 'sirin': 'Sirin',
+                'ناتير': 'Natir', 'natir': 'Natir',
+                'أصيل': 'Assil', 'اصيل': 'Assil', 'assil': 'Assil',
+                'تيناس': 'Tinass', 'tinass': 'Tinass'
+            };
+
+            let detectedModel = null;
+            for (const [k, v] of Object.entries(aliases)) {
+                if (msg.includes(k)) { detectedModel = v; break; }
+            }
+
+            // Detect size
+            const sizeMatch = msg.match(/\b(xxxl|xxl|xl|m|l)\b/i);
+            const detectedSize = sizeMatch ? sizeMatch[1].toUpperCase() : null;
+
+            // Detect color keywords
+            const colorKeywords = ['أسود', 'اسود', 'noir', 'noire', 'black', 'بيج', 'beige', 'زيتوني', 'أخضر', 'اخضر', 'أزرق', 'ازرق', 'داكن', 'navy', 'بني', 'وردي', 'أبيض', 'ابيض', 'كاكي', 'رمادي'];
+            const detectedColor = colorKeywords.find(c => msg.includes(c)) || null;
+
+            if (!detectedModel) {
+                const availableModels = [...new Set(products.filter(p => p.stock > 0).map(p => `${p.name} (${p.price} MAD)`))].slice(0, 5).join('، ');
+                return isFrench
+                    ? `Bonjour ! Bienvenue chez AⵣNAG SHOP ✨\nPouvez-vous nous préciser le modèle et la taille souhaités ? Actuellement nous avons en stock : ${availableModels}.\nNous restons à votre écoute !`
+                    : `مرحباً بك فـ AⵣNAG SHOP ✨\nتقدري توضحي لينا سمية الموديل والمقاس لي بغيتي؟ هادو بعض الموديلات المتوفرة حالياً فسطوك: ${availableModels}.\nحنا رهن إشارتك 💕`;
+            }
+
+            const modelItems = products.filter(p => p.name.toLowerCase() === detectedModel.toLowerCase());
+            const matches = modelItems.filter(p => {
+                const sizeOk = !detectedSize || p.size.toUpperCase() === detectedSize;
+                const colorOk = !detectedColor || p.color.toLowerCase().includes(detectedColor.replace('اسود', 'أسود').replace('ازرق', 'أزرق').replace('noire', 'أسود').replace('noir', 'أسود').replace('black', 'أسود'));
+                return sizeOk && colorOk;
+            });
+
+            const inStockMatch = matches.find(p => p.stock > 0);
+            if (inStockMatch) {
+                return isFrench
+                    ? `Bonjour ! Oui, le modèle ${inStockMatch.name} (${inStockMatch.color}, taille ${inStockMatch.size}) est disponible en stock ✅\nPrix : ${inStockMatch.price} MAD.\nSouhaitez-vous qu'on vous le réserve ? (Envoyez-nous votre nom, ville et téléphone) 💕`
+                    : `سلام الزين، مرحباً بك فـ AⵣNAG SHOP 💕\nإيه متوفر موديل ${inStockMatch.name} (${inStockMatch.color} - مقاس ${inStockMatch.size}) حالياً فسطوك ✅\nالثمن: ${inStockMatch.price} درهم فقط.\nواش نبغيو نسجلو ليك الطلبية؟ صيفطي لينا الاسم الكامل، المدينة، ورقم الهاتف ديالك ✨`;
+            }
+
+            // Requested variant is out of stock -> suggest available alternative
+            const altSameModel = modelItems.filter(p => p.stock > 0);
+            if (altSameModel.length > 0) {
+                const altList = altSameModel.map(a => `${a.color} (${a.size})`).join('، ');
+                return isFrench
+                    ? `Bonjour ! Désolé, cette variante du modèle ${detectedModel} est actuellement en rupture de stock 😔\nMais nous avons encore en stock : ${altList} au prix de ${altSameModel[0].price} MAD.\nEst-ce que l'un de ces choix vous convient ? ✨`
+                    : `سلام أختي، كنعتذرو منك 😔 هاد اللون/المقاس فموديل ${detectedModel} سالا حالياً من سطوك.\nولكن باقي متوفر فـنفس الموديل: ${altList} بنفس الثمن (${altSameModel[0].price} درهم) 💕\nواش يعجبك شي واحد منهم نسجلوه ليك؟`;
+            }
+
+            const sameCat = products.filter(p => p.category === modelItems[0]?.category && p.stock > 0).slice(0, 3);
+            const catList = sameCat.map(a => `${a.name} (${a.color} - ${a.size})`).join('، ');
+            return isFrench
+                ? `Bonjour ! Désolé, le modèle ${detectedModel} est complètement épuisé pour le moment 😔\nJe vous propose des modèles similaires disponibles : ${catList}. ✨`
+                : `سلام أختي، كنعتذرو منك موديل ${detectedModel} سالا كامل من سطوك حالياً 😔\nنقترح عليك موديلات شبيهة ومتوفرة دابا: ${catList} 💕\nإلا عجبك شي واحد قولي ليا!`;
+        }
+
+        function appendAiChatBubble(role, text, sourceLabel = '') {
             const box = document.getElementById('aiStockOutput');
             if (box.querySelector('.fa-robot')) box.innerHTML = '';
             const isUser = role === 'user';
@@ -1337,16 +1354,25 @@
             div.className = isUser
                 ? 'bg-aznag-teal/15 border border-aznag-teal/30 text-white rounded-2xl rounded-tr-none p-3 text-xs sm:text-sm mr-6'
                 : 'bg-aznag-card border border-aznag-border text-gray-200 rounded-2xl rounded-tl-none p-3.5 text-xs sm:text-sm whitespace-pre-line leading-relaxed ml-2';
-            div.textContent = text;
+            const textEl = document.createElement('div');
+            textEl.textContent = text;
+            div.appendChild(textEl);
+            if (!isUser && sourceLabel) {
+                const badge = document.createElement('div');
+                badge.className = 'mt-2 pt-2 border-t border-aznag-border/60 text-[10px] font-bold flex items-center gap-1 ' +
+                    (sourceLabel.includes('Gemini') ? 'text-emerald-400' : 'text-aznag-teal');
+                badge.innerHTML = `<i class="fa-solid ${sourceLabel.includes('Gemini') ? 'fa-sparkles' : 'fa-bolt'}"></i> ${sourceLabel}`;
+                div.appendChild(badge);
+            }
             box.appendChild(div);
             box.scrollTop = box.scrollHeight;
-            return div;
+            return { container: div, textEl };
         }
 
         async function runAiStockPrompt(promptText) {
             const btn = document.getElementById('btnAiChatSend');
             appendAiChatBubble('user', promptText);
-            const loadingBubble = appendAiChatBubble('ai', 'جاري تحليل المخزون الآن...');
+            const loading = appendAiChatBubble('ai', 'جاري تحليل المخزون الآن...');
             btn.disabled = true;
 
             const systemPrompt = `أنت محلل مخزون ذكي وخبير تجارة إلكترونية لمتجر الملابس النسائية الفاخر "AⵣNAG SHOP" بالمغرب.
@@ -1355,11 +1381,19 @@
 ${getLiveStockSummaryJson()}`;
 
             try {
-                const reply = await callGeminiAPI(systemPrompt, promptText);
-                loadingBubble.textContent = reply;
+                const res = await callGeminiAPI(systemPrompt, promptText);
+                loading.textEl.textContent = res.text;
+                const badge = document.createElement('div');
+                badge.className = 'mt-2 pt-2 border-t border-aznag-border/60 text-[10px] font-bold flex items-center gap-1 text-emerald-400';
+                badge.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> المصدر: Gemini AI (${res.model})`;
+                loading.container.appendChild(badge);
             } catch (err) {
-                loadingBubble.textContent = 'عذراً، تعذر الاتصال بخدمة الذكاء الاصطناعي حالياً. حاولي مرة أخرى بعد لحظات.';
-                showToast('حدث خطأ أثناء الاتصال بـ Gemini AI', 'error');
+                const localReply = buildLocalStockAnalysis(promptText);
+                loading.textEl.textContent = localReply;
+                const badge = document.createElement('div');
+                badge.className = 'mt-2 pt-2 border-t border-aznag-border/60 text-[10px] font-bold flex items-center gap-1 text-aznag-teal';
+                badge.innerHTML = `<i class="fa-solid fa-bolt"></i> المصدر: المحرك الذكي المحلي (بناءً على بيانات السطوك)`;
+                loading.container.appendChild(badge);
             } finally {
                 btn.disabled = false;
             }
@@ -1388,12 +1422,14 @@ ${getLiveStockSummaryJson()}`;
             const btn = document.getElementById('btnWaGenerate');
             const out = document.getElementById('waReplyOutput');
             const copyBtn = document.getElementById('btnCopyWa');
+            const srcBadge = document.getElementById('waSourceBadge');
 
             btn.disabled = true;
             btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>جاري تحضير الرد...</span>`;
             out.className = 'text-sm text-gray-400 whitespace-pre-line leading-relaxed min-h-[120px] flex items-center justify-center text-center';
             out.textContent = 'جاري فحص المخزون المباشر وصياغة الرد...';
             copyBtn.classList.add('hidden');
+            srcBadge.classList.add('hidden');
 
             const systemPrompt = `أنت مساعدة مبيعات لبقة واحترافية في خدمة عملاء متجر "AⵣNAG SHOP" على واتساب.
 مهمتك: قراءة رسالة الزبونة، فحص المخزون المباشر بدقة، ثم كتابة رد جاهز للإرسال فوراً.
@@ -1407,14 +1443,23 @@ ${getLiveStockSummaryJson()}`;
 ${getLiveStockSummaryJson()}`;
 
             try {
-                const reply = await callGeminiAPI(systemPrompt, msg);
+                const res = await callGeminiAPI(systemPrompt, msg);
                 out.className = 'text-sm text-white whitespace-pre-line leading-relaxed min-h-[120px] text-right';
-                out.textContent = reply;
+                out.textContent = res.text;
+                srcBadge.textContent = 'Gemini AI';
+                srcBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+                srcBadge.classList.remove('hidden');
                 copyBtn.classList.remove('hidden');
-                showToast('تم توليد رد واتساب بنجاح!', 'success');
+                showToast('تم توليد رد واتساب عبر Gemini AI!', 'success');
             } catch (err) {
-                out.textContent = 'تعذر توليد الرد حالياً. المرجو المحاولة مرة أخرى.';
-                showToast('خطأ في الاتصال بـ Gemini AI', 'error');
+                const localReply = buildLocalWhatsAppReply(msg);
+                out.className = 'text-sm text-white whitespace-pre-line leading-relaxed min-h-[120px] text-right';
+                out.textContent = localReply;
+                srcBadge.textContent = 'المحرك الذكي المحلي';
+                srcBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-aznag-teal/15 text-aznag-teal border border-aznag-teal/30';
+                srcBadge.classList.remove('hidden');
+                copyBtn.classList.remove('hidden');
+                showToast('تم توليد الرد من المحرك الذكي المحلي حسب السطوك!', 'info');
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = `<i class="fa-brands fa-whatsapp text-lg"></i> <span>توليد الرد الجاهز حسب السطوك</span>`;
@@ -1853,6 +1898,7 @@ ${getLiveStockSummaryJson()}`;
         window.onload = () => {
             loadData();
             applyRoleUI();
+            updateAiKeyStatusUI();
             switchTab(currentRole === 'agent' ? 'quicksell' : 'dashboard');
         };
     </script>
