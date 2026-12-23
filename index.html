@@ -1,0 +1,1860 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AⵣNAG SHOP | نظام إدارة المخزون والباركود</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        aznag: {
+                            bg: '#0a0a0c',
+                            card: '#141418',
+                            cardHover: '#1c1c22',
+                            border: '#26262e',
+                            teal: '#00d2d3',
+                            tealDark: '#14b8a6',
+                            tealGlow: 'rgba(0, 210, 211, 0.15)',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts: Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- JsBarcode (Barcode Generator) -->
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #0a0a0c;
+            color: #f3f4f6;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Glassmorphism Effects */
+        .glass-panel {
+            background: rgba(20, 20, 24, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .glass-header {
+            background: rgba(10, 10, 12, 0.88);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a0c;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #26262e;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00d2d3;
+        }
+
+        /* Active Nav Item Glow */
+        .nav-active {
+            color: #00d2d3;
+            background: rgba(0, 210, 211, 0.1);
+            border-color: rgba(0, 210, 211, 0.3);
+        }
+
+        /* Print Barcode Styling */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #barcodePrintArea, #barcodePrintArea * {
+                visibility: visible;
+            }
+            #barcodePrintArea {
+                position: fixed;
+                left: 50%;
+                top: 50%;
+                transform: translate(-50%, -50%);
+                background: white !important;
+                color: black !important;
+                padding: 20px;
+                border: 2px dashed #000;
+                border-radius: 12px;
+                text-align: center;
+                width: 300px;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row">
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed top-4 left-4 right-4 md:left-6 md:right-auto md:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Desktop Sidebar -->
+    <aside class="hidden md:flex flex-col w-64 bg-aznag-card border-l border-aznag-border h-screen sticky top-0 z-30">
+        <!-- Brand Logo -->
+        <div class="p-6 border-b border-aznag-border flex flex-col items-center text-center">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-aznag-teal to-aznag-tealDark flex items-center justify-center text-aznag-bg font-black text-2xl shadow-lg shadow-aznag-teal/20 mb-3">
+                ⵣ
+            </div>
+            <h1 class="text-xl font-extrabold tracking-wider text-white">A<span class="text-aznag-teal">ⵣ</span>NAG SHOP</h1>
+            <p class="text-xs text-gray-400 mt-1">نظام إدارة المخزون والباركود</p>
+            <div id="deskRoleBadge" class="mt-3 px-3 py-1 rounded-full text-[11px] font-bold bg-aznag-teal/15 text-aznag-teal border border-aznag-teal/30">
+                <i class="fa-solid fa-shield-halved ml-1"></i> وضع الأدمن
+            </div>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="flex-1 p-4 space-y-2">
+            <button onclick="switchTab('quicksell')" id="desk-nav-quicksell" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl border border-transparent text-gray-300 hover:bg-aznag-cardHover hover:text-white transition-all font-semibold text-sm">
+                <i class="fa-solid fa-bolt text-lg w-6 text-center text-aznag-teal"></i>
+                <span>بيع سريع (كونفيغماسيون)</span>
+            </button>
+            <button onclick="switchTab('dashboard')" id="desk-nav-dashboard" class="admin-only w-full flex items-center gap-3 px-4 py-3.5 rounded-xl border border-transparent text-gray-300 hover:bg-aznag-cardHover hover:text-white transition-all font-semibold text-sm">
+                <i class="fa-solid fa-chart-pie text-lg w-6 text-center"></i>
+                <span>لوحة التحكم والإحصائيات</span>
+            </button>
+            <button onclick="switchTab('restock')" id="desk-nav-restock" class="admin-only w-full flex items-center gap-3 px-4 py-3.5 rounded-xl border border-transparent text-gray-300 hover:bg-aznag-cardHover hover:text-white transition-all font-semibold text-sm">
+                <i class="fa-solid fa-boxes-stacked text-lg w-6 text-center"></i>
+                <span>زيادة وإضافة المخزون</span>
+            </button>
+            <button onclick="switchTab('catalog')" id="desk-nav-catalog" class="admin-only w-full flex items-center gap-3 px-4 py-3.5 rounded-xl border border-transparent text-gray-300 hover:bg-aznag-cardHover hover:text-white transition-all font-semibold text-sm">
+                <i class="fa-solid fa-shirt text-lg w-6 text-center"></i>
+                <span>كتالوج المنتجات</span>
+            </button>
+            <button onclick="switchTab('ai')" id="desk-nav-ai" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl border border-transparent text-gray-300 hover:bg-aznag-cardHover hover:text-white transition-all font-semibold text-sm">
+                <i class="fa-solid fa-wand-magic-sparkles text-lg w-6 text-center text-aznag-teal"></i>
+                <span>مساعد الذكاء الاصطناعي</span>
+            </button>
+        </nav>
+
+        <!-- Data Actions Footer -->
+        <div class="p-4 border-t border-aznag-border space-y-2">
+            <button onclick="openRoleModal()" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-aznag-teal/15 hover:bg-aznag-teal/25 border border-aznag-teal/30 text-aznag-teal text-xs font-bold transition-all">
+                <i class="fa-solid fa-user-gear"></i>
+                تبديل الدور / الموظفة
+            </button>
+            <button onclick="openSyncModal()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-aznag-cardHover hover:bg-aznag-border text-gray-200 text-xs font-semibold transition-all">
+                <i class="fa-solid fa-cloud text-blue-400"></i>
+                مزامنة الفريق (سحابي)
+            </button>
+            <button onclick="exportCSV()" class="admin-only w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-aznag-cardHover hover:bg-aznag-border text-gray-200 text-xs font-semibold transition-all">
+                <i class="fa-solid fa-file-csv text-aznag-teal"></i>
+                تصدير Excel (CSV)
+            </button>
+            <div class="admin-only flex gap-2">
+                <button onclick="exportJSON()" class="flex-1 flex items-center justify-center gap-1.5 px-2 py-2 rounded-xl bg-aznag-cardHover hover:bg-aznag-border text-gray-300 text-xs transition-all" title="نسخة احتياطية JSON">
+                    <i class="fa-solid fa-download"></i> نسخ
+                </button>
+                <label class="flex-1 flex items-center justify-center gap-1.5 px-2 py-2 rounded-xl bg-aznag-cardHover hover:bg-aznag-border text-gray-300 text-xs transition-all cursor-pointer" title="استيراد نسخة JSON">
+                    <i class="fa-solid fa-upload"></i> استيراد
+                    <input type="file" accept=".json" class="hidden" onchange="importJSON(event)">
+                </label>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 flex flex-col min-h-screen pb-24 md:pb-8">
+        <!-- Mobile Header -->
+        <header class="md:hidden glass-header sticky top-0 z-30 px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-aznag-teal to-aznag-tealDark flex items-center justify-center text-aznag-bg font-black text-lg">
+                    ⵣ
+                </div>
+                <div>
+                    <h1 class="text-base font-extrabold text-white leading-tight">A<span class="text-aznag-teal">ⵣ</span>NAG SHOP</h1>
+                    <p id="mobRoleLabel" class="text-[10px] text-aznag-teal font-semibold">وضع الأدمن</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="openRoleModal()" class="px-3 py-1.5 rounded-xl bg-aznag-teal/15 border border-aznag-teal/30 text-aznag-teal text-xs font-bold flex items-center gap-1.5">
+                    <i class="fa-solid fa-repeat"></i> تبديل
+                </button>
+                <button onclick="openSyncModal()" class="p-2 rounded-xl bg-aznag-card border border-aznag-border text-blue-400 text-sm" title="مزامنة الفريق">
+                    <i class="fa-solid fa-cloud"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Dynamic Content Container -->
+        <main class="flex-1 p-4 md:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+
+            <!-- ================= TAB 0: QUICK SELL (CONFIRMATION TEAM) ================= -->
+            <section id="tab-quicksell" class="hidden space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-bolt text-aznag-teal"></i>
+                            البيع السريع (بنات الكونفيغماسيون)
+                        </h2>
+                        <p class="text-sm text-gray-400 mt-1">اضغطي على المقاس المتوفر لخصم القطعة وتسجيلها باسمك فوراً</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="px-4 py-2 rounded-xl bg-aznag-card border border-aznag-border text-xs font-bold text-gray-300 flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span>الموظفة الحالية: <span id="currentAgentName" class="text-aznag-teal">الأدمن</span></span>
+                        </div>
+                        <button onclick="openRoleModal()" class="px-3 py-2 rounded-xl bg-aznag-cardHover border border-aznag-border hover:border-aznag-teal text-white text-xs font-bold transition-all">
+                            تغيير
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quick Search -->
+                <div class="glass-panel rounded-2xl p-3 flex flex-col sm:flex-row gap-3">
+                    <div class="relative flex-1">
+                        <i class="fa-solid fa-search absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-500 text-sm"></i>
+                        <input type="text" id="qsSearch" oninput="renderQuickSell()" placeholder="ابحثي باسم الموديل (Masilya, Atena, Yara...) أو اللون..." class="w-full bg-aznag-bg border border-aznag-border rounded-xl pr-10 pl-4 py-2.5 text-sm text-white focus:outline-none focus:border-aznag-teal">
+                    </div>
+                    <select id="qsCategory" onchange="renderQuickSell()" class="bg-aznag-bg border border-aznag-border rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-aznag-teal">
+                        <option value="all">كل الفئات</option>
+                        <option value="Ensembles">Ensembles</option>
+                        <option value="Robes">Robes</option>
+                        <option value="Abayas">Abayas</option>
+                    </select>
+                </div>
+
+                <!-- Grouped Model Cards -->
+                <div id="quickSellGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <!-- Populated by JS -->
+                </div>
+
+                <!-- Agent Recent Sales Log -->
+                <div class="glass-panel rounded-2xl p-5">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-base font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-clock-rotate-left text-aznag-teal"></i>
+                            سجل مبيعات اليوم (<span id="qsLogOwnerLabel">الكل</span>)
+                        </h3>
+                        <button onclick="undoLastOut()" id="btnQsUndo" class="text-xs px-3 py-1.5 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/20 hover:bg-amber-500/20 transition-all hidden">
+                            <i class="fa-solid fa-rotate-left ml-1"></i> تراجع عن آخر بيعة
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right text-sm">
+                            <thead class="text-xs text-gray-400 border-b border-aznag-border">
+                                <tr>
+                                    <th class="pb-2.5 font-semibold">الموديل / اللون / المقاس</th>
+                                    <th class="pb-2.5 font-semibold">الموظفة</th>
+                                    <th class="pb-2.5 font-semibold">الزبونة</th>
+                                    <th class="pb-2.5 font-semibold">الوقت</th>
+                                </tr>
+                            </thead>
+                            <tbody id="qsLogsTable" class="divide-y divide-aznag-border/50">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= TAB 1: DASHBOARD ================= -->
+            <section id="tab-dashboard" class="space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-white">لوحة التحكم والإحصائيات</h2>
+                        <p class="text-sm text-gray-400 mt-1">نظرة شاملة على حركة المخزون والموديلات الأكثر مبيعاً</p>
+                    </div>
+                    <button onclick="switchTab('quicksell')" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-aznag-teal to-aznag-tealDark text-aznag-bg font-bold text-sm shadow-lg shadow-aznag-teal/20 hover:opacity-90 transition-all">
+                        <i class="fa-solid fa-bolt"></i>
+                        <span>الانتقال للبيع السريع</span>
+                    </button>
+                </div>
+
+                <!-- KPI Cards -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+                    <div class="glass-panel rounded-2xl p-4 md:p-5 flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs md:text-sm text-gray-400 font-medium">إجمالي القطع</span>
+                            <div class="w-9 h-9 rounded-xl bg-aznag-teal/10 text-aznag-teal flex items-center justify-center">
+                                <i class="fa-solid fa-layer-group"></i>
+                            </div>
+                        </div>
+                        <div class="text-2xl md:text-3xl font-extrabold text-white" id="kpiTotalStock">0</div>
+                        <div class="text-[11px] text-gray-400 mt-1">قطعة متوفرة بالمخزون</div>
+                    </div>
+
+                    <div class="glass-panel rounded-2xl p-4 md:p-5 flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs md:text-sm text-gray-400 font-medium">إجمالي المبيعات</span>
+                            <div class="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
+                                <i class="fa-solid fa-arrow-trend-up"></i>
+                            </div>
+                        </div>
+                        <div class="text-2xl md:text-3xl font-extrabold text-emerald-400" id="kpiTotalOut">0</div>
+                        <div class="text-[11px] text-gray-400 mt-1">قطعة خرجت (مباعة)</div>
+                    </div>
+
+                    <div class="glass-panel rounded-2xl p-4 md:p-5 flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs md:text-sm text-gray-400 font-medium">قيمة المخزون</span>
+                            <div class="w-9 h-9 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center">
+                                <i class="fa-solid fa-coins"></i>
+                            </div>
+                        </div>
+                        <div class="text-xl md:text-2xl font-extrabold text-white"><span id="kpiTotalValue">0</span> <span class="text-xs text-aznag-teal">MAD</span></div>
+                        <div class="text-[11px] text-gray-400 mt-1">القيمة التقديرية للبيع</div>
+                    </div>
+
+                    <div class="glass-panel rounded-2xl p-4 md:p-5 flex flex-col justify-between cursor-pointer hover:border-amber-500/50 transition-all" onclick="filterLowStock()">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs md:text-sm text-gray-400 font-medium">تنبيه النفاد</span>
+                            <div class="w-9 h-9 rounded-xl bg-rose-500/10 text-rose-400 flex items-center justify-center">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                            </div>
+                        </div>
+                        <div class="text-2xl md:text-3xl font-extrabold text-rose-400" id="kpiLowStock">0</div>
+                        <div class="text-[11px] text-gray-400 mt-1">موديلات أقل من 3 قطع</div>
+                    </div>
+                </div>
+
+                <!-- Charts Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    <!-- Top Models -->
+                    <div class="glass-panel rounded-2xl p-5 lg:col-span-2">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-base font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-fire text-aznag-teal"></i>
+                                أكثر الموديلات خروجاً (الأكثر مبيعاً)
+                            </h3>
+                        </div>
+                        <div class="h-64 relative w-full">
+                            <canvas id="chartModels"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Top Sizes -->
+                    <div class="glass-panel rounded-2xl p-5">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-base font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-ruler text-aznag-teal"></i>
+                                أكثر المقاسات خروجاً
+                            </h3>
+                        </div>
+                        <div class="h-64 relative w-full flex items-center justify-center">
+                            <canvas id="chartSizes"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Top Colors & Recent Logs -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    <!-- Top Colors -->
+                    <div class="glass-panel rounded-2xl p-5">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-base font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-palette text-aznag-teal"></i>
+                                أكثر الألوان طلباً
+                            </h3>
+                        </div>
+                        <div class="h-64 relative w-full">
+                            <canvas id="chartColors"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity Logs -->
+                    <div class="glass-panel rounded-2xl p-5 lg:col-span-2 flex flex-col">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-base font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-clock-rotate-left text-aznag-teal"></i>
+                                آخر الحركات (دخول / خروج)
+                            </h3>
+                            <button onclick="undoLastOut()" id="btnUndoLast" class="text-xs px-3 py-1.5 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/20 hover:bg-amber-500/20 transition-all hidden">
+                                <i class="fa-solid fa-rotate-left ml-1"></i> تراجع عن آخر خصم
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto flex-1">
+                            <table class="w-full text-right text-sm">
+                                <thead class="text-xs text-gray-400 border-b border-aznag-border">
+                                    <tr>
+                                        <th class="pb-3 font-semibold">المنتج</th>
+                                        <th class="pb-3 font-semibold">الموظفة</th>
+                                        <th class="pb-3 font-semibold">النوع</th>
+                                        <th class="pb-3 font-semibold">الكمية</th>
+                                        <th class="pb-3 font-semibold">الوقت</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentLogsTable" class="divide-y divide-aznag-border/50">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Confirmation Team Stats -->
+                <div class="glass-panel rounded-2xl p-5">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-base font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-users text-aznag-teal"></i>
+                            إحصائية مبيعات فريق الكونفيغماسيون
+                        </h3>
+                    </div>
+                    <div id="agentStatsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= TAB 2: SCANNER (OUT) ================= -->
+            <section id="tab-scanner" class="hidden space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-2xl font-bold text-white">المسح والخصم التلقائي (خروج سلعة)</h2>
+                        <p class="text-sm text-gray-400 mt-1">امسح الباركود بالكاميرا أو بقارئ USB/Bluetooth للخصم الفوري (-1)</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="toggleCameraScanner()" id="btnToggleCamera" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-aznag-teal text-aznag-bg font-bold text-sm hover:opacity-90 transition-all">
+                            <i class="fa-solid fa-camera"></i>
+                            <span>تشغيل الكاميرا</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Scanner Input Area -->
+                    <div class="glass-panel rounded-2xl p-5 space-y-5">
+                        <!-- USB/Manual Input -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-300 mb-2">
+                                <i class="fa-solid fa-barcode text-aznag-teal ml-1"></i>
+                                إدخال سريع / قارئ باركود USB أو Bluetooth
+                            </label>
+                            <form onsubmit="handleManualScanOut(event)" class="flex gap-2">
+                                <input type="text" id="manualScanInput" autocomplete="off" placeholder="مثال: AZN-MAS-BLK-L ثم اضغط Enter" class="flex-1 bg-aznag-bg border border-aznag-border rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-aznag-teal transition-colors dir-ltr text-left">
+                                <button type="submit" class="px-5 py-3 rounded-xl bg-aznag-teal text-aznag-bg font-bold text-sm hover:opacity-90 transition-all whitespace-nowrap">
+                                    خصم -1
+                                </button>
+                            </form>
+                            <p class="text-[11px] text-gray-500 mt-2">* عند استخدام جهاز قارئ الباركود، تأكد من وجود المؤشر داخل الحقل أعلاه ليتم الخصم تلقائياً.</p>
+                        </div>
+
+                        <!-- Camera Container -->
+                        <div class="rounded-2xl overflow-hidden bg-black border border-aznag-border relative min-h-[260px] flex items-center justify-center">
+                            <div id="reader" class="w-full"></div>
+                            <div id="cameraPlaceholder" class="text-center p-6">
+                                <div class="w-16 h-16 rounded-full bg-aznag-card border border-aznag-border flex items-center justify-center mx-auto mb-3 text-gray-400 text-2xl">
+                                    <i class="fa-solid fa-camera-rotate"></i>
+                                </div>
+                                <p class="text-sm text-gray-300 font-semibold">الكاميرا متوقفة حالياً</p>
+                                <p class="text-xs text-gray-500 mt-1">اضغط على "تشغيل الكاميرا" لبدء مسح الباركود أو QR Code</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Last Scanned Result Card -->
+                    <div class="glass-panel rounded-2xl p-5 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-base font-bold text-white mb-4 flex items-center gap-2">
+                                <i class="fa-solid fa-check-circle text-emerald-400"></i>
+                                نتيجة آخر عملية مسح
+                            </h3>
+                            <div id="lastScanResult" class="bg-aznag-bg border border-aznag-border rounded-2xl p-6 text-center min-h-[240px] flex flex-col items-center justify-center">
+                                <i class="fa-solid fa-qrcode text-4xl text-gray-700 mb-3"></i>
+                                <p class="text-sm text-gray-400">في انتظار مسح منتج...</p>
+                            </div>
+                        </div>
+
+                        <!-- Quick Test Barcodes -->
+                        <div class="mt-5 pt-4 border-t border-aznag-border">
+                            <p class="text-xs text-gray-400 mb-2">أكواد سريعة للتجربة:</p>
+                            <div class="flex flex-wrap gap-2" id="quickTestCodes">
+                                <!-- Filled by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= TAB 3: RESTOCK & ADD ================= -->
+            <section id="tab-restock" class="hidden space-y-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-white">زيادة وإضافة المخزون (دخول سلعة)</h2>
+                    <p class="text-sm text-gray-400 mt-1">قم بزيادة كمية منتج موجود أو إضافة موديل/لون/مقاس جديد كلياً</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Quick Restock Existing Product -->
+                    <div class="glass-panel rounded-2xl p-5 space-y-4">
+                        <h3 class="text-base font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-plus-circle text-aznag-teal"></i>
+                            تعبئة سريعة لمنتج موجود
+                        </h3>
+                        <form onsubmit="handleRestockSubmit(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-400 mb-1.5">رمز الباركود (SKU) أو اختر المنتج</label>
+                                <input list="skuDatalist" id="restockSku" required placeholder="مثال: AZN-MAS-BLK-L" class="w-full bg-aznag-bg border border-aznag-border rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-aznag-teal dir-ltr text-left">
+                                <datalist id="skuDatalist"></datalist>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-400 mb-1.5">الكمية المراد إضافتها</label>
+                                    <input type="number" id="restockQty" min="1" value="10" required class="w-full bg-aznag-bg border border-aznag-border rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-aznag-teal">
+                                </div>
+                                <div class="flex items-end gap-1.5">
+                                    <button type="button" onclick="document.getElementById('restockQty').value=1" class="flex-1 py-3 rounded-xl bg-aznag-cardHover border border-aznag-border text-xs font-bold hover:border-aznag-teal">+1</button>
+                                    <button type="button" onclick="document.getElementById('restockQty').value=5" class="flex-1 py-3 rounded-xl bg-aznag-cardHover border border-aznag-border text-xs font-bold hover:border-aznag-teal">+5</button>
+                                    <button type="button" onclick="document.getElementById('restockQty').value=10" class="flex-1 py-3 rounded-xl bg-aznag-cardHover border border-aznag-border text-xs font-bold hover:border-aznag-teal">+10</button>
+                                </div>
+                            </div>
+                            <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-aznag-teal to-aznag-tealDark text-aznag-bg font-bold text-sm hover:opacity-90 transition-all shadow-lg shadow-aznag-teal/15">
+                                <i class="fa-solid fa-boxes-packing ml-1"></i>
+                                إضافة للمخزون الآن
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Add New Product Form -->
+                    <div class="glass-panel rounded-2xl p-5 space-y-4">
+                        <h3 class="text-base font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-shirt text-aznag-teal"></i>
+                            إضافة موديل / نسخة جديدة
+                        </h3>
+                        <form onsubmit="handleAddNewProduct(event)" class="space-y-3">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-400 mb-1">اسم الموديل</label>
+                                    <input type="text" id="newModelName" required placeholder="مثال: Masilya" class="w-full bg-aznag-bg border border-aznag-border rounded-xl px-3.5 py-2.5 text-white text-sm focus:outline-none focus:border-aznag-teal">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-400 mb-1">الفئة</label>
+                                    <select id="newCategory" class="w-full bg-aznag-bg border border-aznag-border rounded-xl px-3.5 py-2.5 text-white text-sm focus:outline-none focus:border-aznag-teal">
+                                        <option value="Ensembles">Ensembles</option>
+                                        <option value="Robes">Robes</option>
+                                        <option value="Abayas">Abayas</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-400 mb-1">اللون</label>
+                                    <input type="text" id="newColor" required placeholder="مثال: أسود وبيج" class="w-full bg-aznag-bg border border-aznag-border rounded-xl px-3.5 py-2.5 text-white text-sm focus:outline-none focus:border-aznag-teal">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-400 mb-1">المقاس</label>
+                                    <select id="newSize" class="w-full bg-aznag-bg border border-aznag-border rounded-xl px-3.5 py-2.5 text-white text-sm focus:outline-none focus:border-aznag-teal">
+                                        <option value="M">M</option>
+                                        <option value="L">L</option>
+                                        <option value="XL">XL</option>
+                                        <option value="XXL">XXL</option>
+                                        <option value="XXXL">XXXL</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-400 mb-1">الكمية</label>
+                                    <input type="number" id="newStock" min="0" value="10" required class="w-full bg-aznag-bg border border-aznag-border rounded-xl px-3.5 py-2.5 text-white text-sm focus:outline-none focus:border-aznag-teal">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-400 mb-1">السعر (MAD)</label>
+                                    <input type="number" id="newPrice" min="1" value="280" required class="w-full bg-aznag-bg border border-aznag-border rounded-xl px-3.5 py-2.5 text-white text-sm focus:outline-none focus:border-aznag-teal">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-400 mb-1">SKU (اختياري)</label>
+                                    <input type="text" id="newSku" placeholder="توليد تلقائي" class="w-full bg-aznag-bg border border-aznag-border rounded-xl px-3.5 py-2.5 text-white text-sm focus:outline-none focus:border-aznag-teal dir-ltr text-left">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-400 mb-1">رابط الصورة (اختياري)</label>
+                                    <input type="url" id="newImageUrl" placeholder="https://..." class="w-full bg-aznag-bg border border-aznag-border rounded-xl px-3.5 py-2.5 text-white text-sm focus:outline-none focus:border-aznag-teal dir-ltr text-left">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-400 mb-1">أو رفع صورة من الجهاز</label>
+                                    <input type="file" id="newImageFile" accept="image/*" class="w-full text-xs text-gray-400 file:ml-2 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-aznag-cardHover file:text-aznag-teal file:font-semibold hover:file:bg-aznag-border cursor-pointer">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="w-full py-3 rounded-xl bg-white text-aznag-bg font-bold text-sm hover:bg-gray-200 transition-all mt-2">
+                                <i class="fa-solid fa-plus ml-1"></i>
+                                حفظ المنتج في الكتالوج
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= TAB 4: CATALOG ================= -->
+            <section id="tab-catalog" class="hidden space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-white">كتالوج المنتجات والمخزون</h2>
+                        <p class="text-sm text-gray-400 mt-1">تصفية، بحث، وتوليد ملصقات الباركود لجميع القطع</p>
+                    </div>
+                    <button onclick="switchTab('restock')" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-aznag-cardHover border border-aznag-border hover:border-aznag-teal text-white font-semibold text-sm transition-all">
+                        <i class="fa-solid fa-plus text-aznag-teal"></i>
+                        إضافة منتج
+                    </button>
+                </div>
+
+                <!-- Filters Bar -->
+                <div class="glass-panel rounded-2xl p-4 flex flex-col sm:flex-row gap-3">
+                    <div class="relative flex-1">
+                        <i class="fa-solid fa-search absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-500 text-sm"></i>
+                        <input type="text" id="catalogSearch" oninput="renderCatalog()" placeholder="ابحث باسم الموديل، اللون، أو SKU..." class="w-full bg-aznag-bg border border-aznag-border rounded-xl pr-10 pl-4 py-2.5 text-sm text-white focus:outline-none focus:border-aznag-teal">
+                    </div>
+                    <select id="catalogCategoryFilter" onchange="renderCatalog()" class="bg-aznag-bg border border-aznag-border rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-aznag-teal">
+                        <option value="all">جميع الفئات</option>
+                        <option value="Ensembles">Ensembles</option>
+                        <option value="Robes">Robes</option>
+                        <option value="Abayas">Abayas</option>
+                    </select>
+                    <select id="catalogStockFilter" onchange="renderCatalog()" class="bg-aznag-bg border border-aznag-border rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-aznag-teal">
+                        <option value="all">كل الحالات</option>
+                        <option value="low">مخزون منخفض (أقل من 3)</option>
+                        <option value="out">نافد (0)</option>
+                    </select>
+                </div>
+
+                <!-- Product Grid -->
+                <div id="catalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                    <!-- Populated by JS -->
+                </div>
+            </section>
+
+            <!-- ================= TAB 5: AI ASSISTANT & WHATSAPP ================= -->
+            <section id="tab-ai" class="hidden space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles text-aznag-teal"></i>
+                            مساعد الذكاء الاصطناعي وواتساب
+                        </h2>
+                        <p class="text-sm text-gray-400 mt-1">تحليل لحظي للمخزون وتوليد ردود واتساب بالدارجة المغربية حسب الكميات المتوفرة الآن</p>
+                    </div>
+                    <div class="px-3.5 py-2 rounded-xl bg-aznag-teal/10 border border-aznag-teal/30 text-aznag-teal text-xs font-bold flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-aznag-teal animate-pulse"></span>
+                        متصل بالمخزون المباشر (Gemini AI)
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Section 1: AI Stock Analyzer -->
+                    <div class="glass-panel rounded-2xl p-5 flex flex-col gap-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-base font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-brain text-aznag-teal"></i>
+                                محلل المخزون الذكي
+                            </h3>
+                            <span class="text-[11px] text-gray-400">يقرأ سطوك اليوم + سجل المبيعات</span>
+                        </div>
+
+                        <!-- Quick Action Buttons -->
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="runAiStockPrompt('أعطني تحليلاً شاملاً للمخزون الآن: الحالة العامة، الموديلات القريبة من النفاد (أقل من 3 قطع)، والمقاسات النافدة كلياً.')" class="px-3 py-2 rounded-xl bg-aznag-bg border border-aznag-border hover:border-aznag-teal text-xs font-bold text-gray-200 transition-all">
+                                <i class="fa-solid fa-chart-line text-aznag-teal ml-1"></i> تحليل شامل للمخزون
+                            </button>
+                            <button onclick="runAiStockPrompt('بناءً على الأرقام الحالية، ما هي أكثر الموديلات والألوان والمقاسات طلباً ومبيعاً؟ ومن أكثر موظفة مبيعاً؟')" class="px-3 py-2 rounded-xl bg-aznag-bg border border-aznag-border hover:border-aznag-teal text-xs font-bold text-gray-200 transition-all">
+                                <i class="fa-solid fa-fire text-amber-400 ml-1"></i> الأكثر طلباً ومبيعاً
+                            </button>
+                            <button onclick="runAiStockPrompt('أعطني قائمة أولويات إعادة التعبئة (Restock) مرتبة حسب الأهمية مع الكمية المقترحة لكل موديل ومقاس.')" class="px-3 py-2 rounded-xl bg-aznag-bg border border-aznag-border hover:border-aznag-teal text-xs font-bold text-gray-200 transition-all">
+                                <i class="fa-solid fa-boxes-stacked text-emerald-400 ml-1"></i> توصيات إعادة التعبئة
+                            </button>
+                        </div>
+
+                        <!-- Chat Output Area -->
+                        <div id="aiStockOutput" class="flex-1 min-h-[260px] max-h-[420px] overflow-y-auto bg-aznag-bg border border-aznag-border rounded-2xl p-4 space-y-3 text-sm leading-relaxed text-gray-200">
+                            <div class="text-center text-gray-500 py-10 space-y-2">
+                                <i class="fa-solid fa-robot text-3xl text-aznag-teal/50"></i>
+                                <p class="text-xs">اضغطي على أحد أزرار التحليل أعلاه أو اكتبي سؤالك بالدارجة أو العربية (مثال: "شنو هي المقاسات لي سالات فماسيليا؟").</p>
+                            </div>
+                        </div>
+
+                        <!-- Free-form Chat Input -->
+                        <form onsubmit="handleAiChatSubmit(event)" class="flex gap-2">
+                            <input type="text" id="aiChatInput" placeholder="اسألي عن المخزون بالدارجة أو العربية..." class="flex-1 bg-aznag-bg border border-aznag-border rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-aznag-teal">
+                            <button type="submit" id="btnAiChatSend" class="px-5 py-3 rounded-xl bg-gradient-to-r from-aznag-teal to-aznag-tealDark text-aznag-bg font-bold text-sm hover:opacity-90 transition-all whitespace-nowrap">
+                                <i class="fa-solid fa-paper-plane ml-1"></i> إرسال
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Section 2: WhatsApp AI Reply Simulator -->
+                    <div class="glass-panel rounded-2xl p-5 flex flex-col gap-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-base font-bold text-white flex items-center gap-2">
+                                <i class="fa-brands fa-whatsapp text-emerald-400 text-lg"></i>
+                                مجيب واتساب الذكي
+                            </h3>
+                            <span class="text-[11px] text-gray-400">يرد بنفس لغة الزبونة وبدقة</span>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-400 mb-1.5">الصقي رسالة الزبونة هنا:</label>
+                            <textarea id="waCustomerMsg" rows="3" placeholder="مثال: سلام، واش باقي موديل ماسيليا أسود مقاس L؟ وشحال الثمن؟" class="w-full bg-aznag-bg border border-aznag-border rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-emerald-400 resize-none"></textarea>
+                            <div class="flex flex-wrap gap-1.5 mt-2">
+                                <button type="button" onclick="setWaSample('سلام، واش باقي موديل ماسيليا أسود مقاس M؟ وشحال الثمن؟')" class="text-[10px] px-2.5 py-1 rounded-lg bg-aznag-cardHover text-gray-300 hover:text-white border border-aznag-border">مثال: ماسيليا M</button>
+                                <button type="button" onclick="setWaSample('سلام بغيت موديل Masilya أزرق داكن L، واش متوفر؟')" class="text-[10px] px-2.5 py-1 rounded-lg bg-aznag-cardHover text-gray-300 hover:text-white border border-aznag-border">مثال: نافد + بديل</button>
+                                <button type="button" onclick="setWaSample('Bonjour, est-ce que la abaya Assil noire est dispo en L ?')" class="text-[10px] px-2.5 py-1 rounded-lg bg-aznag-cardHover text-gray-300 hover:text-white border border-aznag-border">مثال: بالفرنسية</button>
+                            </div>
+                        </div>
+
+                        <button onclick="generateWhatsAppReply()" id="btnWaGenerate" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-aznag-bg font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20">
+                            <i class="fa-brands fa-whatsapp text-lg"></i>
+                            <span>توليد الرد الجاهز حسب السطوك</span>
+                        </button>
+
+                        <!-- Reply Output -->
+                        <div class="flex-1 flex flex-col bg-aznag-bg border border-aznag-border rounded-2xl p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-bold text-emerald-400">الرد المقترح:</span>
+                                <button onclick="copyWaReply()" id="btnCopyWa" class="px-3 py-1 rounded-lg bg-aznag-cardHover border border-aznag-border hover:border-aznag-teal text-xs font-bold text-white transition-all hidden">
+                                    <i class="fa-regular fa-copy ml-1 text-aznag-teal"></i> نسخ الرد
+                                </button>
+                            </div>
+                            <div id="waReplyOutput" class="text-sm text-gray-300 whitespace-pre-line leading-relaxed min-h-[120px] flex items-center justify-center text-center">
+                                <span class="text-xs text-gray-500">سيظهر هنا الرد الجاهز لإرساله للزبونة على واتساب...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 3: n8n & WhatsApp Cloud API Collapsible Card -->
+                <div class="glass-panel rounded-2xl overflow-hidden">
+                    <button onclick="toggleN8nCard()" class="w-full p-5 flex items-center justify-between text-right hover:bg-aznag-cardHover/50 transition-all">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-diagram-project"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm sm:text-base font-bold text-white">ربط مع واتساب و n8n (Automation Endpoint)</h3>
+                                <p class="text-[11px] text-gray-400">استخدمي بيانات المخزون الحية مباشرة داخل أتمتة واتساب و n8n</p>
+                            </div>
+                        </div>
+                        <i id="n8nChevron" class="fa-solid fa-chevron-down text-gray-400 transition-transform"></i>
+                    </button>
+                    <div id="n8nCardBody" class="hidden px-5 pb-5 pt-2 border-t border-aznag-border space-y-4">
+                        <p class="text-xs text-gray-300 leading-relaxed">
+                            يمكنك ربط هذا النظام مع <strong>n8n</strong> و <strong>WhatsApp Cloud API</strong> عبر تصدير المخزون بصيغة JSON وإرساله إلى عقدة AI Agent (أو عبر Supabase Realtime لقراءته تلقائياً).
+                        </p>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="exportStockJsonOnly()" class="px-4 py-2.5 rounded-xl bg-aznag-teal text-aznag-bg font-bold text-xs hover:opacity-90 transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-file-code"></i>
+                                تصدير المخزون بصيغة JSON
+                            </button>
+                            <button onclick="copyStockJsonClipboard()" class="px-4 py-2.5 rounded-xl bg-aznag-cardHover border border-aznag-border hover:border-aznag-teal text-white font-bold text-xs transition-all flex items-center gap-2">
+                                <i class="fa-regular fa-copy text-aznag-teal"></i>
+                                نسخ JSON للحافظة
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 glass-header border-t border-aznag-border px-2 py-2 z-40 flex items-center justify-around">
+        <button onclick="switchTab('quicksell')" id="mob-nav-quicksell" class="flex flex-col items-center gap-1 px-2.5 py-1.5 rounded-xl text-gray-400 transition-all">
+            <i class="fa-solid fa-bolt text-lg"></i>
+            <span class="text-[10px] font-bold">البيع</span>
+        </button>
+        <button onclick="switchTab('dashboard')" id="mob-nav-dashboard" class="admin-only flex flex-col items-center gap-1 px-2.5 py-1.5 rounded-xl text-gray-400 transition-all">
+            <i class="fa-solid fa-chart-pie text-lg"></i>
+            <span class="text-[10px] font-bold">الرئيسية</span>
+        </button>
+        <button onclick="switchTab('restock')" id="mob-nav-restock" class="admin-only flex flex-col items-center gap-1 px-2.5 py-1.5 rounded-xl text-gray-400 transition-all">
+            <i class="fa-solid fa-boxes-stacked text-lg"></i>
+            <span class="text-[10px] font-bold">تعبئة</span>
+        </button>
+        <button onclick="switchTab('catalog')" id="mob-nav-catalog" class="admin-only flex flex-col items-center gap-1 px-2.5 py-1.5 rounded-xl text-gray-400 transition-all">
+            <i class="fa-solid fa-shirt text-lg"></i>
+            <span class="text-[10px] font-bold">الكتالوج</span>
+        </button>
+        <button onclick="switchTab('ai')" id="mob-nav-ai" class="flex flex-col items-center gap-1 px-2.5 py-1.5 rounded-xl text-gray-400 transition-all">
+            <i class="fa-solid fa-wand-magic-sparkles text-lg"></i>
+            <span class="text-[10px] font-bold">الذكاء</span>
+        </button>
+    </nav>
+
+    <!-- Role Switcher Modal -->
+    <div id="roleModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="glass-panel rounded-2xl max-w-md w-full p-6 space-y-5 relative">
+            <button onclick="closeRoleModal()" class="absolute top-4 left-4 text-gray-400 hover:text-white">
+                <i class="fa-solid fa-times text-lg"></i>
+            </button>
+            <div class="text-center">
+                <div class="w-12 h-12 rounded-2xl bg-aznag-teal/15 text-aznag-teal flex items-center justify-center mx-auto mb-2 text-xl">
+                    <i class="fa-solid fa-users-gear"></i>
+                </div>
+                <h3 class="text-lg font-bold text-white">تبديل الدور / اختيار الموظفة</h3>
+                <p class="text-xs text-gray-400 mt-1">اختاري اسمك للعمل في وضع الكونفيغماسيون أو ادخلي كأدمن</p>
+            </div>
+
+            <!-- Agents Selection -->
+            <div>
+                <p class="text-xs font-bold text-gray-300 mb-2">فريق الكونفيغماسيون (صلاحية البيع والخصم فقط):</p>
+                <div id="agentsModalList" class="grid grid-cols-2 gap-2">
+                    <!-- Populated by JS -->
+                </div>
+                <form onsubmit="addNewAgent(event)" class="flex gap-2 mt-3">
+                    <input type="text" id="newAgentInput" placeholder="إضافة اسم موظفة جديدة..." class="flex-1 bg-aznag-bg border border-aznag-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-aznag-teal">
+                    <button type="submit" class="px-3 py-2 rounded-xl bg-aznag-cardHover border border-aznag-border hover:border-aznag-teal text-xs font-bold text-aznag-teal">إضافة</button>
+                </form>
+            </div>
+
+            <!-- Admin Login -->
+            <div class="pt-4 border-t border-aznag-border space-y-2">
+                <p class="text-xs font-bold text-gray-300">دخول الأدمن (كل الصلاحيات):</p>
+                <form onsubmit="loginAsAdmin(event)" class="flex gap-2">
+                    <input type="password" id="adminPinInput" placeholder="الرمز السري (الافتراضي: 1234)" class="flex-1 bg-aznag-bg border border-aznag-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-aznag-teal">
+                    <button type="submit" class="px-4 py-2.5 rounded-xl bg-aznag-teal text-aznag-bg font-bold text-xs hover:opacity-90">دخول</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Sell Confirmation Modal -->
+    <div id="quickSellModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="glass-panel rounded-2xl max-w-sm w-full p-6 space-y-4 relative">
+            <button onclick="closeQuickSellModal()" class="absolute top-4 left-4 text-gray-400 hover:text-white">
+                <i class="fa-solid fa-times text-lg"></i>
+            </button>
+            <h3 class="text-lg font-bold text-white text-center">تأكيد البيع والخصم (-1)</h3>
+            <div id="qsModalProductInfo" class="bg-aznag-bg border border-aznag-border rounded-xl p-3 flex items-center gap-3">
+                <!-- Filled by JS -->
+            </div>
+            <form onsubmit="confirmQuickSell(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">اسم الزبونة / المدينة / الهاتف (اختياري)</label>
+                    <input type="text" id="qsCustomerNote" placeholder="مثال: خديجة - مراكش - 06..." class="w-full bg-aznag-bg border border-aznag-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-aznag-teal">
+                </div>
+                <div class="flex gap-2 pt-1">
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-aznag-teal to-aznag-tealDark text-aznag-bg font-bold text-sm hover:opacity-90 shadow-lg shadow-aznag-teal/20">
+                        <i class="fa-solid fa-check ml-1"></i> تأكيد البيع الآن
+                    </button>
+                    <button type="button" onclick="closeQuickSellModal()" class="px-4 py-3 rounded-xl bg-aznag-cardHover text-gray-300 text-sm font-semibold">
+                        إلغاء
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Cloud Sync Info Modal -->
+    <div id="syncModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="glass-panel rounded-2xl max-w-md w-full p-6 space-y-4 relative">
+            <button onclick="closeSyncModal()" class="absolute top-4 left-4 text-gray-400 hover:text-white">
+                <i class="fa-solid fa-times text-lg"></i>
+            </button>
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-white">مزامنة المخزون بين هواتف الفريق</h3>
+                    <p class="text-[11px] text-gray-400">كيف يعمل التطبيق حالياً وكيف تربطه لحظياً</p>
+                </div>
+            </div>
+            <div class="text-xs text-gray-300 space-y-2.5 leading-relaxed bg-aznag-bg p-4 rounded-xl border border-aznag-border">
+                <p><strong class="text-aznag-teal">1. الوضع الحالي (محلي):</strong> تُحفظ جميع البيانات في ذاكرة المتصفح (localStorage) على نفس الجهاز. لمشاركة التحديثات الآن يمكنك استخدام أزرار <strong>تصدير / استيراد JSON</strong> في القائمة.</p>
+                <p><strong class="text-aznag-teal">2. الربط السحابي اللحظي (Supabase):</strong> لكي ترى كل بنت من بنات الكونفيغماسيون التغييرات في نفس الثانية على هاتفها:</p>
+                <ul class="list-disc pr-4 space-y-1 text-gray-400">
+                    <li>أنشئ مشروعاً مجانياً على <strong>Supabase.com</strong>.</li>
+                    <li>أضف جدولين: <code>products</code> و <code>logs</code>.</li>
+                    <li>فعّل ميزة <strong>Realtime</strong> على جدول <code>products</code>.</li>
+                    <li>استبدل دوال <code>loadData()</code> و <code>saveData()</code> باستدعاءات Supabase JS SDK.</li>
+                </ul>
+            </div>
+            <button onclick="closeSyncModal()" class="w-full py-2.5 rounded-xl bg-aznag-teal text-aznag-bg font-bold text-sm hover:opacity-90">فهمت، شكراً</button>
+        </div>
+    </div>
+
+    <!-- Barcode Print Modal -->
+    <div id="barcodeModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="glass-panel rounded-2xl max-w-sm w-full p-6 space-y-5 relative">
+            <button onclick="closeBarcodeModal()" class="absolute top-4 left-4 text-gray-400 hover:text-white">
+                <i class="fa-solid fa-times text-lg"></i>
+            </button>
+            <h3 class="text-lg font-bold text-white text-center">ملصق الباركود</h3>
+            
+            <div id="barcodePrintArea" class="bg-white rounded-xl p-4 text-center text-black flex flex-col items-center">
+                <div class="font-extrabold text-sm tracking-wider mb-1">AⵣNAG SHOP</div>
+                <div id="bcProductName" class="text-xs font-bold mb-0.5"></div>
+                <div id="bcProductMeta" class="text-[10px] text-gray-600 mb-2"></div>
+                <svg id="barcodeSvg" class="max-w-full"></svg>
+                <div id="bcProductPrice" class="text-xs font-extrabold mt-1"></div>
+            </div>
+
+            <div class="flex gap-3">
+                <button onclick="window.print()" class="flex-1 py-2.5 rounded-xl bg-aznag-teal text-aznag-bg font-bold text-sm hover:opacity-90">
+                    <i class="fa-solid fa-print ml-1"></i> طباعة الملصق
+                </button>
+                <button onclick="closeBarcodeModal()" class="px-4 py-2.5 rounded-xl bg-aznag-cardHover text-white text-sm font-semibold">
+                    إغلاق
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ================= SEED DATA (Aznag.shop Models) =================
+        const DEFAULT_IMG = (label, bg='141418', fg='00d2d3') => 
+            `https://placehold.co/400x500/${bg}/${fg}?text=${encodeURIComponent(label)}`;
+
+        const SEED_PRODUCTS = [
+            { sku: 'AZN-MAS-BLK-M', name: 'Masilya', category: 'Ensembles', color: 'أسود وبيج', size: 'M', stock: 12, sold: 18, price: 320, image: DEFAULT_IMG('Masilya Black/Beige', '111827', '00d2d3') },
+            { sku: 'AZN-MAS-BLK-L', name: 'Masilya', category: 'Ensembles', color: 'أسود وبيج', size: 'L', stock: 2, sold: 26, price: 320, image: DEFAULT_IMG('Masilya Black/Beige', '111827', '00d2d3') },
+            { sku: 'AZN-MAS-OLV-XL', name: 'Masilya', category: 'Ensembles', color: 'أخضر زيتوني وكريمي', size: 'XL', stock: 8, sold: 14, price: 320, image: DEFAULT_IMG('Masilya Olive/Cream', '1e291e', 'd4d4aa') },
+            { sku: 'AZN-MAS-NAVY-L', name: 'Masilya', category: 'Ensembles', color: 'أزرق داكن ورمادي', size: 'L', stock: 0, sold: 21, price: 320, image: DEFAULT_IMG('Masilya Navy', '0f172a', '94a3b8') },
+            { sku: 'AZN-YAR-BGE-M', name: 'Yara', category: 'Ensembles', color: 'بيج فاتح', size: 'M', stock: 15, sold: 9, price: 290, image: DEFAULT_IMG('Yara Beige', '2c2620', 'e5d3b3') },
+            { sku: 'AZN-TEL-GRN-XL', name: 'Tella', category: 'Ensembles', color: 'أخضر زمردي', size: 'XL', stock: 6, sold: 11, price: 310, image: DEFAULT_IMG('Tella Green', '064e3b', '6ee7b7') },
+            { sku: 'AZN-SAM-BRN-XXL', name: 'Samar', category: 'Ensembles', color: 'بني شوكولاتة', size: 'XXL', stock: 1, sold: 15, price: 295, image: DEFAULT_IMG('Samar Brown', '2d1e17', 'd2b48c') },
+            { sku: 'AZN-ATE-BLK-L', name: 'Atena', category: 'Robes', color: 'أسود ملكي', size: 'L', stock: 10, sold: 19, price: 260, image: DEFAULT_IMG('Atena Black', '09090b', '00d2d3') },
+            { sku: 'AZN-SIL-ROS-M', name: 'Silin', category: 'Robes', color: 'وردي هادئ', size: 'M', stock: 7, sold: 12, price: 270, image: DEFAULT_IMG('Silin Rose', '3b1d2a', 'fbcfe8') },
+            { sku: 'AZN-SIR-WHT-L', name: 'Sirin', category: 'Robes', color: 'أبيض عاجي', size: 'L', stock: 4, sold: 8, price: 280, image: DEFAULT_IMG('Sirin Ivory', '1e293b', 'f8fafc') },
+            { sku: 'AZN-NAT-KAK-XL', name: 'Natir', category: 'Robes', color: 'كاكي', size: 'XL', stock: 9, sold: 6, price: 265, image: DEFAULT_IMG('Natir Khaki', '2a2e22', 'c5d1a5') },
+            { sku: 'AZN-ASS-BLK-L', name: 'Assil', category: 'Abayas', color: 'أسود مطرز', size: 'L', stock: 14, sold: 24, price: 350, image: DEFAULT_IMG('Assil Abaya', '0a0a0c', '00d2d3') },
+            { sku: 'AZN-TIN-PRL-XL', name: 'Tinass', category: 'Abayas', color: 'رمادي لؤلؤي', size: 'XL', stock: 3, sold: 16, price: 340, image: DEFAULT_IMG('Tinass Pearl', '1f2937', 'e2e8f0') },
+            { sku: 'AZN-ASS-BLK-XXXL', name: 'Assil', category: 'Abayas', color: 'أسود مطرز', size: 'XXXL', stock: 5, sold: 7, price: 350, image: DEFAULT_IMG('Assil XXXL', '0a0a0c', '00d2d3') }
+        ];
+
+        const SEED_LOGS = [
+            { id: 1, sku: 'AZN-MAS-BLK-L', name: 'Masilya (أسود وبيج - L)', type: 'OUT', qty: 1, time: new Date(Date.now() - 1000*60*12).toISOString() },
+            { id: 2, sku: 'AZN-ASS-BLK-L', name: 'Assil (أسود مطرز - L)', type: 'OUT', qty: 1, time: new Date(Date.now() - 1000*60*45).toISOString() },
+            { id: 3, sku: 'AZN-YAR-BGE-M', name: 'Yara (بيج فاتح - M)', type: 'IN', qty: 10, time: new Date(Date.now() - 1000*60*120).toISOString() }
+        ];
+
+        // ================= STATE MANAGEMENT =================
+        let products = [];
+        let logs = [];
+        let agents = ['أسماء', 'فاطمة', 'سهام', 'مريم'];
+        let currentRole = 'admin'; // 'admin' or 'agent'
+        let currentAgent = 'الأدمن';
+        let pendingQuickSellSku = null;
+        let chartModels, chartSizes, chartColors;
+
+        function getColorHex(colorName) {
+            const c = colorName.toLowerCase();
+            if (c.includes('أسود') || c.includes('black')) return '#18181b';
+            if (c.includes('بيج') || c.includes('beige') || c.includes('عاجي')) return '#e5d3b3';
+            if (c.includes('زيتوني') || c.includes('olive')) return '#556b2f';
+            if (c.includes('أخضر') || c.includes('زمردي') || c.includes('green')) return '#10b981';
+            if (c.includes('أزرق') || c.includes('navy')) return '#1e3a8a';
+            if (c.includes('بني') || c.includes('brown')) return '#78350f';
+            if (c.includes('وردي') || c.includes('rose')) return '#f472b6';
+            if (c.includes('أبيض') || c.includes('white')) return '#f8fafc';
+            if (c.includes('كاكي') || c.includes('khaki')) return '#a3a36d';
+            if (c.includes('رمادي') || c.includes('لؤلؤي') || c.includes('grey')) return '#94a3b8';
+            return '#00d2d3';
+        }
+
+        function loadData() {
+            const savedProd = localStorage.getItem('aznag_products_v1');
+            const savedLogs = localStorage.getItem('aznag_logs_v1');
+            const savedAgents = localStorage.getItem('aznag_agents_v1');
+            const savedRole = localStorage.getItem('aznag_role_v1');
+            const savedAgentName = localStorage.getItem('aznag_agent_name_v1');
+            products = savedProd ? JSON.parse(savedProd) : [...SEED_PRODUCTS];
+            logs = savedLogs ? JSON.parse(savedLogs) : [...SEED_LOGS];
+            if (savedAgents) agents = JSON.parse(savedAgents);
+            if (savedRole) currentRole = savedRole;
+            if (savedAgentName) currentAgent = savedAgentName;
+        }
+
+        function saveData() {
+            localStorage.setItem('aznag_products_v1', JSON.stringify(products));
+            localStorage.setItem('aznag_logs_v1', JSON.stringify(logs));
+            localStorage.setItem('aznag_agents_v1', JSON.stringify(agents));
+            localStorage.setItem('aznag_role_v1', currentRole);
+            localStorage.setItem('aznag_agent_name_v1', currentAgent);
+        }
+
+        // ================= ROLE & AUTH MANAGEMENT =================
+        function applyRoleUI() {
+            const isAdmin = currentRole === 'admin';
+            document.querySelectorAll('.admin-only').forEach(el => {
+                el.classList.toggle('hidden', !isAdmin);
+            });
+            const badgeText = isAdmin ? 'وضع الأدمن' : `كونفيغماسيون: ${currentAgent}`;
+            document.getElementById('deskRoleBadge').innerHTML = `<i class="fa-solid ${isAdmin ? 'fa-shield-halved' : 'fa-headset'} ml-1"></i> ${badgeText}`;
+            document.getElementById('mobRoleLabel').textContent = badgeText;
+            document.getElementById('currentAgentName').textContent = isAdmin ? 'الأدمن' : currentAgent;
+            document.getElementById('qsLogOwnerLabel').textContent = isAdmin ? 'الكل' : currentAgent;
+        }
+
+        function openRoleModal() {
+            const list = document.getElementById('agentsModalList');
+            list.innerHTML = agents.map(name => `
+                <button onclick="selectAgent('${name}')" class="px-3 py-2.5 rounded-xl border text-xs font-bold transition-all ${currentRole === 'agent' && currentAgent === name ? 'bg-aznag-teal text-aznag-bg border-aznag-teal' : 'bg-aznag-bg border-aznag-border text-gray-200 hover:border-aznag-teal'}">
+                    <i class="fa-solid fa-user-check ml-1"></i> ${name}
+                </button>
+            `).join('');
+            const m = document.getElementById('roleModal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+
+        function closeRoleModal() {
+            const m = document.getElementById('roleModal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+        }
+
+        function selectAgent(name) {
+            currentRole = 'agent';
+            currentAgent = name;
+            saveData();
+            applyRoleUI();
+            closeRoleModal();
+            switchTab('quicksell');
+            showToast(`تم التبديل إلى حساب الكونفيغماسيون: ${name}`, 'info');
+        }
+
+        function addNewAgent(e) {
+            e.preventDefault();
+            const val = document.getElementById('newAgentInput').value.trim();
+            if (!val || agents.includes(val)) return;
+            agents.push(val);
+            saveData();
+            document.getElementById('newAgentInput').value = '';
+            openRoleModal();
+            showToast(`تمت إضافة الموظفة: ${val}`, 'success');
+        }
+
+        function loginAsAdmin(e) {
+            e.preventDefault();
+            const pin = document.getElementById('adminPinInput').value.trim();
+            if (pin === '1234' || pin === '') {
+                currentRole = 'admin';
+                currentAgent = 'الأدمن';
+                saveData();
+                applyRoleUI();
+                closeRoleModal();
+                document.getElementById('adminPinInput').value = '';
+                switchTab('dashboard');
+                showToast('تم الدخول بوضع الأدمن (كل الصلاحيات)', 'success');
+            } else {
+                showToast('الرمز السري غير صحيح (الافتراضي: 1234)', 'error');
+            }
+        }
+
+        function openSyncModal() {
+            const m = document.getElementById('syncModal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+        function closeSyncModal() {
+            const m = document.getElementById('syncModal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+        }
+
+        // ================= QUICK SELL VIEW =================
+        function renderQuickSell() {
+            const search = (document.getElementById('qsSearch')?.value || '').toLowerCase();
+            const cat = document.getElementById('qsCategory')?.value || 'all';
+
+            const filtered = products.filter(p => {
+                const matchS = p.name.toLowerCase().includes(search) || p.color.toLowerCase().includes(search);
+                const matchC = cat === 'all' || p.category === cat;
+                return matchS && matchC;
+            });
+
+            // Group by Model Name -> Color -> Sizes
+            const grouped = {};
+            filtered.forEach(p => {
+                if (!grouped[p.name]) {
+                    grouped[p.name] = { name: p.name, category: p.category, image: p.image, price: p.price, colors: {} };
+                }
+                if (!grouped[p.name].colors[p.color]) grouped[p.name].colors[p.color] = [];
+                grouped[p.name].colors[p.color].push(p);
+            });
+
+            const grid = document.getElementById('quickSellGrid');
+            grid.innerHTML = Object.values(grouped).map(model => `
+                <div class="glass-panel rounded-2xl overflow-hidden flex flex-col sm:flex-row">
+                    <div class="sm:w-36 h-44 sm:h-auto relative shrink-0 bg-aznag-bg">
+                        <img src="${model.image}" onerror="this.src='${DEFAULT_IMG(model.name)}'" class="w-full h-full object-cover">
+                        <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-black/75 text-[10px] font-bold text-aznag-teal">${model.price} MAD</span>
+                    </div>
+                    <div class="p-4 flex-1 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-lg font-extrabold text-white">${model.name}</h3>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-aznag-cardHover text-gray-400 font-semibold">${model.category}</span>
+                        </div>
+                        <div class="space-y-3">
+                            ${Object.entries(model.colors).map(([colorName, items]) => `
+                                <div class="bg-aznag-bg/70 border border-aznag-border/60 rounded-xl p-2.5 space-y-2">
+                                    <div class="flex items-center gap-2 text-xs font-bold text-gray-200">
+                                        <span class="w-3.5 h-3.5 rounded-full border border-white/25 shrink-0" style="background-color: ${getColorHex(colorName)}"></span>
+                                        <span>${colorName}</span>
+                                    </div>
+                                    <div class="flex flex-wrap gap-2">
+                                        ${items.map(item => {
+                                            const isOut = item.stock === 0;
+                                            const isLow = item.stock > 0 && item.stock <= 2;
+                                            const btnCls = isOut
+                                                ? 'bg-rose-500/10 border-rose-500/30 text-rose-400 cursor-not-allowed opacity-75'
+                                                : isLow
+                                                    ? 'bg-amber-500/15 border-amber-500/40 text-amber-300 hover:bg-amber-500/25 active:scale-95'
+                                                    : 'bg-aznag-cardHover border-aznag-border text-white hover:border-aznag-teal hover:text-aznag-teal active:scale-95';
+                                            return `
+                                                <button ${isOut ? 'disabled' : `onclick="openQuickSellModal('${item.sku}')"`} class="px-3 py-2 rounded-xl border text-xs font-bold transition-all flex items-center gap-1.5 ${btnCls}">
+                                                    <span>${item.size}</span>
+                                                    <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold ${isOut ? 'bg-rose-500/20' : isLow ? 'bg-amber-500/20' : 'bg-aznag-teal/15 text-aznag-teal'}">
+                                                        ${isOut ? 'نفد' : item.stock}
+                                                    </span>
+                                                </button>
+                                            `;
+                                        }).join('')}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `).join('') || `<div class="col-span-full py-12 text-center text-gray-500">لا توجد موديلات مطابقة للبحث.</div>`;
+
+            renderQuickSellLogs();
+        }
+
+        function renderQuickSellLogs() {
+            const relevant = logs.filter(l => l.type === 'OUT' && (currentRole === 'admin' || l.agent === currentAgent));
+            const tbody = document.getElementById('qsLogsTable');
+            tbody.innerHTML = relevant.slice(0, 8).map(l => {
+                const timeStr = new Date(l.time).toLocaleTimeString('ar-MA', { hour: '2-digit', minute: '2-digit' });
+                return `
+                    <tr class="hover:bg-aznag-cardHover/50 transition-colors">
+                        <td class="py-2.5 font-semibold text-white text-xs sm:text-sm">${l.name}</td>
+                        <td class="py-2.5 text-aznag-teal text-xs font-bold">${l.agent || 'الأدمن'}</td>
+                        <td class="py-2.5 text-gray-300 text-xs">${l.customer || '-'}</td>
+                        <td class="py-2.5 text-gray-400 text-xs">${timeStr}</td>
+                    </tr>
+                `;
+            }).join('') || `<tr><td colspan="4" class="py-5 text-center text-gray-500 text-xs">لا توجد مبيعات مسجلة بعد</td></tr>`;
+            document.getElementById('btnQsUndo').classList.toggle('hidden', relevant.length === 0);
+        }
+
+        function openQuickSellModal(sku) {
+            const prod = products.find(p => p.sku === sku);
+            if (!prod || prod.stock <= 0) return;
+            pendingQuickSellSku = sku;
+            document.getElementById('qsCustomerNote').value = '';
+            document.getElementById('qsModalProductInfo').innerHTML = `
+                <img src="${prod.image}" onerror="this.src='${DEFAULT_IMG(prod.name)}'" class="w-14 h-16 rounded-lg object-cover border border-aznag-border">
+                <div class="text-right">
+                    <div class="text-sm font-extrabold text-white">${prod.name}</div>
+                    <div class="text-xs text-gray-300">${prod.color} • مقاس <span class="text-aznag-teal font-bold">${prod.size}</span></div>
+                    <div class="text-[11px] text-amber-400 font-semibold mt-0.5">المتوفر حالياً: ${prod.stock} قطعة</div>
+                </div>
+            `;
+            const m = document.getElementById('quickSellModal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+
+        function closeQuickSellModal() {
+            pendingQuickSellSku = null;
+            const m = document.getElementById('quickSellModal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+        }
+
+        function confirmQuickSell(e) {
+            e.preventDefault();
+            if (!pendingQuickSellSku) return;
+            const note = document.getElementById('qsCustomerNote').value.trim();
+            processScanOut(pendingQuickSellSku, note);
+            closeQuickSellModal();
+            renderQuickSell();
+        }
+
+        function saveData() {
+            localStorage.setItem('aznag_products_v1', JSON.stringify(products));
+            localStorage.setItem('aznag_logs_v1', JSON.stringify(logs));
+        }
+
+        // ================= AUDIO BEEP (Web Audio API) =================
+        function playBeep(success = true) {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.type = success ? 'sine' : 'sawtooth';
+                osc.frequency.value = success ? 880 : 280;
+                gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (success ? 0.15 : 0.3));
+                osc.start(ctx.currentTime);
+                osc.stop(ctx.currentTime + (success ? 0.15 : 0.3));
+            } catch (e) {
+                console.warn('AudioContext not allowed', e);
+            }
+        }
+
+        // ================= TOAST NOTIFICATIONS =================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const colors = {
+                success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+                error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+                warning: 'bg-amber-950/95 border-amber-500/50 text-amber-200',
+                info: 'bg-aznag-card/95 border-aznag-teal/50 text-aznag-teal'
+            };
+            const icons = {
+                success: 'fa-check-circle text-emerald-400',
+                error: 'fa-circle-xmark text-rose-400',
+                warning: 'fa-triangle-exclamation text-amber-400',
+                info: 'fa-circle-info text-aznag-teal'
+            };
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-2xl border shadow-2xl backdrop-blur-md transition-all duration-300 transform -translate-y-2 opacity-0 ${colors[type]}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type]} text-lg"></i><span class="text-sm font-semibold">${message}</span>`;
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove('-translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // ================= TAB NAVIGATION =================
+        function switchTab(tabId) {
+            if (currentRole === 'agent' && tabId !== 'quicksell' && tabId !== 'ai') {
+                tabId = 'quicksell';
+            }
+            const tabs = ['quicksell', 'dashboard', 'restock', 'catalog', 'ai'];
+            tabs.forEach(t => {
+                document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabId);
+                
+                const deskBtn = document.getElementById(`desk-nav-${t}`);
+                const mobBtn = document.getElementById(`mob-nav-${t}`);
+                if (t === tabId) {
+                    deskBtn?.classList.add('nav-active');
+                    mobBtn?.classList.add('text-aznag-teal', 'bg-aznag-teal/10');
+                    mobBtn?.classList.remove('text-gray-400');
+                } else {
+                    deskBtn?.classList.remove('nav-active');
+                    mobBtn?.classList.remove('text-aznag-teal', 'bg-aznag-teal/10');
+                    mobBtn?.classList.add('text-gray-400');
+                }
+            });
+
+            if (tabId === 'quicksell') renderQuickSell();
+            if (tabId === 'dashboard') updateDashboard();
+            if (tabId === 'catalog') renderCatalog();
+            if (tabId === 'restock') updateDatalist();
+        }
+
+        // ================= AI ASSISTANT & WHATSAPP (GEMINI API) =================
+        function getLiveStockSummaryJson() {
+            const agentSales = {};
+            agents.forEach(a => agentSales[a] = 0);
+            agentSales['الأدمن'] = 0;
+            logs.filter(l => l.type === 'OUT').forEach(l => {
+                const who = l.agent || 'الأدمن';
+                agentSales[who] = (agentSales[who] || 0) + l.qty;
+            });
+            return JSON.stringify({
+                store: 'AⵣNAG SHOP',
+                currency: 'MAD',
+                products: products.map(p => ({
+                    sku: p.sku,
+                    name: p.name,
+                    category: p.category,
+                    color: p.color,
+                    size: p.size,
+                    stock: p.stock,
+                    sold: p.sold || 0,
+                    price: p.price
+                })),
+                sales_by_staff: agentSales,
+                recent_transactions: logs.slice(0, 15)
+            }, null, 2);
+        }
+
+        async function callGeminiAPI(systemPrompt, userQuery, retries = 3, delay = 1000) {
+            const apiKey = ""; // Leave empty: Canvas provides the runtime key automatically
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            for (let i = 0; i <= retries; i++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) {
+                        if (response.status === 429 && i < retries) {
+                            await new Promise(r => setTimeout(r, delay * Math.pow(2, i)));
+                            continue;
+                        }
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+                    const result = await response.json();
+                    const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (text) return text;
+                    throw new Error('Empty response');
+                } catch (err) {
+                    if (i === retries) throw err;
+                    await new Promise(r => setTimeout(r, delay * Math.pow(2, i)));
+                }
+            }
+        }
+
+        function appendAiChatBubble(role, text) {
+            const box = document.getElementById('aiStockOutput');
+            if (box.querySelector('.fa-robot')) box.innerHTML = '';
+            const isUser = role === 'user';
+            const div = document.createElement('div');
+            div.className = isUser
+                ? 'bg-aznag-teal/15 border border-aznag-teal/30 text-white rounded-2xl rounded-tr-none p-3 text-xs sm:text-sm mr-6'
+                : 'bg-aznag-card border border-aznag-border text-gray-200 rounded-2xl rounded-tl-none p-3.5 text-xs sm:text-sm whitespace-pre-line leading-relaxed ml-2';
+            div.textContent = text;
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+            return div;
+        }
+
+        async function runAiStockPrompt(promptText) {
+            const btn = document.getElementById('btnAiChatSend');
+            appendAiChatBubble('user', promptText);
+            const loadingBubble = appendAiChatBubble('ai', 'جاري تحليل المخزون الآن...');
+            btn.disabled = true;
+
+            const systemPrompt = `أنت محلل مخزون ذكي وخبير تجارة إلكترونية لمتجر الملابس النسائية الفاخر "AⵣNAG SHOP" بالمغرب.
+أجب دائماً باللغة العربية الواضحة أو الدارجة المغربية المهنية حسب لغة السؤال.
+استخدم فقط الأرقام الحقيقية من بيانات المخزون التالية ولا تخترع أي منتج أو كمية:
+${getLiveStockSummaryJson()}`;
+
+            try {
+                const reply = await callGeminiAPI(systemPrompt, promptText);
+                loadingBubble.textContent = reply;
+            } catch (err) {
+                loadingBubble.textContent = 'عذراً، تعذر الاتصال بخدمة الذكاء الاصطناعي حالياً. حاولي مرة أخرى بعد لحظات.';
+                showToast('حدث خطأ أثناء الاتصال بـ Gemini AI', 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function handleAiChatSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('aiChatInput');
+            const q = input.value.trim();
+            if (!q) return;
+            input.value = '';
+            runAiStockPrompt(q);
+        }
+
+        function setWaSample(text) {
+            document.getElementById('waCustomerMsg').value = text;
+        }
+
+        async function generateWhatsAppReply() {
+            const msg = document.getElementById('waCustomerMsg').value.trim();
+            if (!msg) {
+                showToast('المرجو كتابة أو لصق رسالة الزبونة أولاً', 'warning');
+                return;
+            }
+
+            const btn = document.getElementById('btnWaGenerate');
+            const out = document.getElementById('waReplyOutput');
+            const copyBtn = document.getElementById('btnCopyWa');
+
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>جاري تحضير الرد...</span>`;
+            out.className = 'text-sm text-gray-400 whitespace-pre-line leading-relaxed min-h-[120px] flex items-center justify-center text-center';
+            out.textContent = 'جاري فحص المخزون المباشر وصياغة الرد...';
+            copyBtn.classList.add('hidden');
+
+            const systemPrompt = `أنت مساعدة مبيعات لبقة واحترافية في خدمة عملاء متجر "AⵣNAG SHOP" على واتساب.
+مهمتك: قراءة رسالة الزبونة، فحص المخزون المباشر بدقة، ثم كتابة رد جاهز للإرسال فوراً.
+القواعد:
+1. ردي بنفس لغة الزبونة (دارجة مغربية راقية ومحببة إذا كتبت بالدارجة/العربية، أو فرنسية إذا كتبت بالفرنسية).
+2. اذكري السعر الدقيق بالدرهم (MAD)، والألوان والمقاسات المتوفرة فقط.
+3. إذا كان المقاس أو اللون المطلوب نافداً (stock: 0)، اعتذري بلطف واقترحي أقرب بديل متوفر حالياً من نفس الموديل أو موديل مشابه.
+4. لا تستخدمي أقواساً أو ملاحظات تقنية، أعطيني نص رسالة واتساب فقط جاهزاً للنسخ والإرسال.
+
+بيانات المخزون المباشر الآن:
+${getLiveStockSummaryJson()}`;
+
+            try {
+                const reply = await callGeminiAPI(systemPrompt, msg);
+                out.className = 'text-sm text-white whitespace-pre-line leading-relaxed min-h-[120px] text-right';
+                out.textContent = reply;
+                copyBtn.classList.remove('hidden');
+                showToast('تم توليد رد واتساب بنجاح!', 'success');
+            } catch (err) {
+                out.textContent = 'تعذر توليد الرد حالياً. المرجو المحاولة مرة أخرى.';
+                showToast('خطأ في الاتصال بـ Gemini AI', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-brands fa-whatsapp text-lg"></i> <span>توليد الرد الجاهز حسب السطوك</span>`;
+            }
+        }
+
+        function copyWaReply() {
+            const text = document.getElementById('waReplyOutput').textContent.trim();
+            if (!text) return;
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+            showToast('تم نسخ الرد! يمكنك لصقه الآن في واتساب', 'success');
+        }
+
+        function toggleN8nCard() {
+            const body = document.getElementById('n8nCardBody');
+            const chev = document.getElementById('n8nChevron');
+            body.classList.toggle('hidden');
+            chev.classList.toggle('rotate-180');
+        }
+
+        function exportStockJsonOnly() {
+            const blob = new Blob([getLiveStockSummaryJson()], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `aznag_live_stock_${new Date().toISOString().slice(0,10)}.json`;
+            a.click();
+            showToast('تم تصدير ملف JSON للمخزون المباشر', 'success');
+        }
+
+        function copyStockJsonClipboard() {
+            const ta = document.createElement('textarea');
+            ta.value = getLiveStockSummaryJson();
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+            showToast('تم نسخ JSON المخزون للحافظة', 'info');
+        }
+
+        // ================= DASHBOARD & CHARTS =================
+        function updateDashboard() {
+            const totalStock = products.reduce((sum, p) => sum + p.stock, 0);
+            const totalOut = products.reduce((sum, p) => sum + (p.sold || 0), 0);
+            const totalVal = products.reduce((sum, p) => sum + (p.stock * p.price), 0);
+            const lowStock = products.filter(p => p.stock < 3).length;
+
+            document.getElementById('kpiTotalStock').textContent = totalStock.toLocaleString();
+            document.getElementById('kpiTotalOut').textContent = totalOut.toLocaleString();
+            document.getElementById('kpiTotalValue').textContent = totalVal.toLocaleString();
+            document.getElementById('kpiLowStock').textContent = lowStock;
+
+            // Recent logs
+            const logsBody = document.getElementById('recentLogsTable');
+            logsBody.innerHTML = logs.slice(0, 8).map(l => {
+                const isOut = l.type === 'OUT';
+                const timeStr = new Date(l.time).toLocaleTimeString('ar-MA', { hour: '2-digit', minute: '2-digit' });
+                return `
+                    <tr class="hover:bg-aznag-cardHover/50 transition-colors">
+                        <td class="py-3 font-semibold text-white text-xs sm:text-sm">${l.name}</td>
+                        <td class="py-3 text-aznag-teal text-xs font-bold">${l.agent || 'الأدمن'}</td>
+                        <td class="py-3">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isOut ? 'bg-rose-500/10 text-rose-400' : 'bg-emerald-500/10 text-emerald-400'}">
+                                ${isOut ? 'خروج (-)' : 'دخول (+)'}
+                            </span>
+                        </td>
+                        <td class="py-3 font-bold ${isOut ? 'text-rose-400' : 'text-emerald-400'}">${isOut ? '-' : '+'}${l.qty}</td>
+                        <td class="py-3 text-gray-400 text-xs">${timeStr}</td>
+                    </tr>
+                `;
+            }).join('') || `<tr><td colspan="5" class="py-6 text-center text-gray-500 text-xs">لا توجد حركات مسجلة بعد</td></tr>`;
+
+            // Agent Sales Stats
+            const agentCounts = {};
+            agents.forEach(a => agentCounts[a] = 0);
+            agentCounts['الأدمن'] = 0;
+            logs.filter(l => l.type === 'OUT').forEach(l => {
+                const who = l.agent || 'الأدمن';
+                agentCounts[who] = (agentCounts[who] || 0) + l.qty;
+            });
+            document.getElementById('agentStatsGrid').innerHTML = Object.entries(agentCounts).map(([name, count]) => `
+                <div class="bg-aznag-bg border border-aznag-border rounded-xl p-3 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-lg bg-aznag-teal/10 text-aznag-teal flex items-center justify-center text-xs font-bold">
+                            <i class="fa-solid ${name === 'الأدمن' ? 'fa-shield-halved' : 'fa-user'}"></i>
+                        </div>
+                        <span class="text-xs font-bold text-white">${name}</span>
+                    </div>
+                    <span class="text-base font-extrabold text-aznag-teal">${count}</span>
+                </div>
+            `).join('');
+
+            const hasOutLog = logs.some(l => l.type === 'OUT');
+            document.getElementById('btnUndoLast').classList.toggle('hidden', !hasOutLog);
+
+            renderCharts();
+        }
+
+        function renderCharts() {
+            Chart.defaults.color = '#9ca3af';
+            Chart.defaults.font.family = 'Cairo';
+
+            // Aggregate by Model Name
+            const modelMap = {};
+            const sizeMap = {};
+            const colorMap = {};
+            products.forEach(p => {
+                const s = p.sold || 0;
+                modelMap[p.name] = (modelMap[p.name] || 0) + s;
+                sizeMap[p.size] = (sizeMap[p.size] || 0) + s;
+                colorMap[p.color] = (colorMap[p.color] || 0) + s;
+            });
+
+            const sortedModels = Object.entries(modelMap).sort((a, b) => b[1] - a[1]).slice(0, 6);
+            const sizeEntries = Object.entries(sizeMap);
+            const sortedColors = Object.entries(colorMap).sort((a, b) => b[1] - a[1]).slice(0, 6);
+
+            // Top Models Chart
+            if (chartModels) chartModels.destroy();
+            chartModels = new Chart(document.getElementById('chartModels'), {
+                type: 'bar',
+                data: {
+                    labels: sortedModels.map(x => x[0]),
+                    datasets: [{
+                        label: 'القطع المباعة',
+                        data: sortedModels.map(x => x[1]),
+                        backgroundColor: 'rgba(0, 210, 211, 0.75)',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+            // Top Sizes Chart
+            if (chartSizes) chartSizes.destroy();
+            chartSizes = new Chart(document.getElementById('chartSizes'), {
+                type: 'doughnut',
+                data: {
+                    labels: sizeEntries.map(x => x[0]),
+                    datasets: [{
+                        data: sizeEntries.map(x => x[1]),
+                        backgroundColor: ['#00d2d3', '#14b8a6', '#0d9488', '#3b82f6', '#8b5cf6'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    cutout: '65%',
+                    plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, padding: 12 } } }
+                }
+            });
+
+            // Top Colors Chart
+            if (chartColors) chartColors.destroy();
+            chartColors = new Chart(document.getElementById('chartColors'), {
+                type: 'bar',
+                data: {
+                    labels: sortedColors.map(x => x[0]),
+                    datasets: [{
+                        label: 'الطلب',
+                        data: sortedColors.map(x => x[1]),
+                        backgroundColor: 'rgba(20, 184, 166, 0.7)',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' } },
+                        y: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        function filterLowStock() {
+            switchTab('catalog');
+            document.getElementById('catalogStockFilter').value = 'low';
+            renderCatalog();
+        }
+
+        // ================= STOCK OUT LOGIC =================
+        function processScanOut(rawSku, customerNote = '') {
+            const sku = rawSku.trim().toUpperCase();
+            const prod = products.find(p => p.sku.toUpperCase() === sku);
+
+            if (!prod) {
+                playBeep(false);
+                showToast(`لم يتم العثور على المنتج بالكود: ${sku}`, 'error');
+                return;
+            }
+
+            if (prod.stock <= 0) {
+                playBeep(false);
+                showToast(`تنبيه: المنتج ${prod.name} نافد من المخزون!`, 'warning');
+                return;
+            }
+
+            prod.stock -= 1;
+            prod.sold = (prod.sold || 0) + 1;
+            logs.unshift({
+                id: Date.now(),
+                sku: prod.sku,
+                name: `${prod.name} (${prod.color} - ${prod.size})`,
+                type: 'OUT',
+                qty: 1,
+                agent: currentRole === 'agent' ? currentAgent : 'الأدمن',
+                customer: customerNote,
+                time: new Date().toISOString()
+            });
+            saveData();
+            playBeep(true);
+            showToast(`تم خصم قطعة من ${prod.name} (${prod.size}) بنجاح! المتبقي: ${prod.stock}`, prod.stock < 3 ? 'warning' : 'success');
+        }
+
+        function undoLastOut() {
+            const idx = logs.findIndex(l => l.type === 'OUT' && (currentRole === 'admin' || l.agent === currentAgent));
+            if (idx === -1) return;
+            const log = logs[idx];
+            const prod = products.find(p => p.sku === log.sku);
+            if (prod) {
+                prod.stock += log.qty;
+                prod.sold = Math.max(0, (prod.sold || 0) - log.qty);
+            }
+            logs.splice(idx, 1);
+            saveData();
+            if (currentRole === 'admin') updateDashboard();
+            renderQuickSell();
+            showToast(`تم التراجع عن خصم: ${log.name}`, 'info');
+        }
+
+        // ================= RESTOCK & ADD =================
+        function updateDatalist() {
+            const dl = document.getElementById('skuDatalist');
+            dl.innerHTML = products.map(p => `<option value="${p.sku}">${p.name} - ${p.color} (${p.size})</option>`).join('');
+        }
+
+        function handleRestockSubmit(e) {
+            e.preventDefault();
+            const sku = document.getElementById('restockSku').value.trim().toUpperCase();
+            const qty = parseInt(document.getElementById('restockQty').value, 10);
+            const prod = products.find(p => p.sku.toUpperCase() === sku);
+
+            if (!prod) {
+                showToast(`المنتج بالكود ${sku} غير موجود في الكتالوج.`, 'error');
+                return;
+            }
+            prod.stock += qty;
+            logs.unshift({
+                id: Date.now(),
+                sku: prod.sku,
+                name: `${prod.name} (${prod.color} - ${prod.size})`,
+                type: 'IN',
+                qty: qty,
+                time: new Date().toISOString()
+            });
+            saveData();
+            playBeep(true);
+            showToast(`تمت إضافة +${qty} قطعة إلى ${prod.name}. الإجمالي: ${prod.stock}`, 'success');
+            document.getElementById('restockSku').value = '';
+        }
+
+        function handleAddNewProduct(e) {
+            e.preventDefault();
+            const name = document.getElementById('newModelName').value.trim();
+            const category = document.getElementById('newCategory').value;
+            const color = document.getElementById('newColor').value.trim();
+            const size = document.getElementById('newSize').value;
+            const stock = parseInt(document.getElementById('newStock').value, 10);
+            const price = parseFloat(document.getElementById('newPrice').value);
+            let sku = document.getElementById('newSku').value.trim().toUpperCase();
+            if (!sku) {
+                const prefix = name.slice(0, 3).toUpperCase();
+                sku = `AZN-${prefix}-${Math.floor(100 + Math.random()*900)}-${size}`;
+            }
+
+            const imgUrl = document.getElementById('newImageUrl').value.trim();
+            const imgFile = document.getElementById('newImageFile').files[0];
+
+            const saveProd = (finalImg) => {
+                products.unshift({ sku, name, category, color, size, stock, sold: 0, price, image: finalImg });
+                logs.unshift({ id: Date.now(), sku, name: `${name} (${color} - ${size})`, type: 'IN', qty: stock, time: new Date().toISOString() });
+                saveData();
+                showToast(`تمت إضافة المنتج ${name} بنجاح!`, 'success');
+                e.target.reset();
+                updateDatalist();
+            };
+
+            if (imgFile) {
+                const reader = new FileReader();
+                reader.onload = () => saveProd(reader.result);
+                reader.readAsDataURL(imgFile);
+            } else {
+                saveProd(imgUrl || DEFAULT_IMG(name));
+            }
+        }
+
+        // ================= CATALOG =================
+        function renderCatalog() {
+            const search = document.getElementById('catalogSearch').value.toLowerCase();
+            const cat = document.getElementById('catalogCategoryFilter').value;
+            const stockF = document.getElementById('catalogStockFilter').value;
+
+            const filtered = products.filter(p => {
+                const matchesSearch = p.name.toLowerCase().includes(search) || p.color.toLowerCase().includes(search) || p.sku.toLowerCase().includes(search);
+                const matchesCat = cat === 'all' || p.category === cat;
+                const matchesStock = stockF === 'all' || (stockF === 'low' && p.stock < 3 && p.stock > 0) || (stockF === 'out' && p.stock === 0);
+                return matchesSearch && matchesCat && matchesStock;
+            });
+
+            const grid = document.getElementById('catalogGrid');
+            grid.innerHTML = filtered.map(p => {
+                const badgeClass = p.stock === 0 ? 'bg-rose-500 text-white' : p.stock < 3 ? 'bg-amber-500 text-black' : 'bg-aznag-teal text-aznag-bg';
+                return `
+                    <div class="glass-panel rounded-2xl overflow-hidden flex flex-col hover:border-aznag-teal/50 transition-all group">
+                        <div class="relative h-48 overflow-hidden bg-aznag-bg">
+                            <img src="${p.image}" onerror="this.src='${DEFAULT_IMG(p.name)}'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                            <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg text-[11px] font-extrabold shadow-lg ${badgeClass}">
+                                ${p.stock === 0 ? 'نافد' : `${p.stock} قطعة`}
+                            </span>
+                            <span class="absolute bottom-3 left-3 px-2 py-0.5 rounded-md bg-black/70 backdrop-blur-sm text-[10px] text-white font-semibold">
+                                ${p.category}
+                            </span>
+                        </div>
+                        <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+                            <div>
+                                <div class="text-[11px] font-mono text-aznag-teal">${p.sku}</div>
+                                <h4 class="text-base font-bold text-white mt-0.5">${p.name}</h4>
+                                <p class="text-xs text-gray-400">${p.color} • مقاس <span class="text-white font-bold">${p.size}</span></p>
+                            </div>
+                            <div class="flex items-center justify-between pt-2 border-t border-aznag-border">
+                                <div class="text-sm font-extrabold text-white">${p.price} <span class="text-[10px] text-aznag-teal">MAD</span></div>
+                                <div class="flex items-center gap-1.5">
+                                    <button onclick="openBarcodeModal('${p.sku}')" class="p-2 rounded-lg bg-aznag-cardHover hover:bg-aznag-teal hover:text-aznag-bg text-gray-300 text-xs transition-all" title="توليد وطباعة باركود">
+                                        <i class="fa-solid fa-barcode"></i>
+                                    </button>
+                                    <button onclick="processScanOut('${p.sku}'); renderCatalog();" class="p-2 rounded-lg bg-rose-500/10 hover:bg-rose-500 text-rose-400 hover:text-white text-xs transition-all" title="خصم قطعة واحدة">
+                                        <i class="fa-solid fa-minus"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('') || `<div class="col-span-full py-12 text-center text-gray-500">لا توجد منتجات مطابقة للبحث.</div>`;
+        }
+
+        // ================= BARCODE MODAL =================
+        function openBarcodeModal(sku) {
+            const p = products.find(x => x.sku === sku);
+            if (!p) return;
+            document.getElementById('bcProductName').textContent = p.name;
+            document.getElementById('bcProductMeta').textContent = `${p.color} | مقاس: ${p.size}`;
+            document.getElementById('bcProductPrice').textContent = `${p.price} MAD`;
+            JsBarcode("#barcodeSvg", p.sku, {
+                format: "CODE128",
+                lineColor: "#000",
+                width: 1.8,
+                height: 55,
+                displayValue: true,
+                fontSize: 12
+            });
+            const modal = document.getElementById('barcodeModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeBarcodeModal() {
+            const modal = document.getElementById('barcodeModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // ================= EXPORT / IMPORT =================
+        function exportCSV() {
+            const headers = ['SKU', 'اسم الموديل', 'الفئة', 'اللون', 'المقاس', 'الكمية', 'المباعة', 'السعر (MAD)'];
+            const rows = products.map(p => [p.sku, p.name, p.category, p.color, p.size, p.stock, p.sold || 0, p.price]);
+            let csvContent = "\uFEFF" + headers.join(",") + "\n" + rows.map(e => e.join(",")).join("\n");
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `aznag_stock_${new Date().toISOString().slice(0,10)}.csv`;
+            a.click();
+            showToast('تم تصدير ملف CSV بنجاح', 'success');
+        }
+
+        function exportJSON() {
+            const data = JSON.stringify({ products, logs }, null, 2);
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `aznag_backup_${new Date().toISOString().slice(0,10)}.json`;
+            a.click();
+            showToast('تم تحميل النسخة الاحتياطية JSON', 'info');
+        }
+
+        function importJSON(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const parsed = JSON.parse(reader.result);
+                    if (Array.isArray(parsed.products)) {
+                        products = parsed.products;
+                        logs = parsed.logs || [];
+                        saveData();
+                        updateDashboard();
+                        renderCatalog();
+                        showToast('تم استيراد البيانات بنجاح!', 'success');
+                    }
+                } catch (err) {
+                    showToast('ملف النسخة الاحتياطية غير صالح.', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // ================= INIT =================
+        window.onload = () => {
+            loadData();
+            applyRoleUI();
+            switchTab(currentRole === 'agent' ? 'quicksell' : 'dashboard');
+        };
+    </script>
+</body>
+</html>
