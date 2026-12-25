@@ -1,402 +1,883 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>AYLAL | توصيل فاخر وسلس</title>
-  <style>
-    :root{
-      --black:#050505;
-      --black-2:#0b0b0d;
-      --black-3:#121216;
-      --yellow:#ffd400;
-      --yellow-2:#ffb800;
-      --amber:#ff9d00;
-      --white:#f7f7f2;
-      --muted:#a7a7a1;
-      --line:rgba(255,255,255,.10);
-      --glass:rgba(255,255,255,.06);
-      --shadow:0 24px 80px rgba(0,0,0,.55);
-      --radius:28px;
-    }
-    *{box-sizing:border-box;margin:0;padding:0}
-    html{scroll-behavior:smooth}
-    body{
-      font-family:Tahoma,Arial,"Segoe UI",sans-serif;
-      background:
-        radial-gradient(circle at 15% 10%, rgba(255,212,0,.16), transparent 28%),
-        radial-gradient(circle at 85% 0%, rgba(255,157,0,.11), transparent 30%),
-        linear-gradient(180deg,#030303 0%, #070707 45%, #0c0c0f 100%);
-      color:var(--white);
-      min-height:100vh;
-      overflow-x:hidden;
-    }
-    body::before{
-      content:"";
-      position:fixed;inset:0;
-      pointer-events:none;
-      opacity:.22;
-      background-image:
-        linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
-      background-size:46px 46px;
-      mask-image:radial-gradient(circle at center, black, transparent 78%);
-    }
-    body::after{
-      content:"";
-      position:fixed;inset:-30%;
-      pointer-events:none;
-      background:conic-gradient(from 120deg, transparent, rgba(255,212,0,.08), transparent 28%, transparent 70%, rgba(255,184,0,.06), transparent);
-      animation:spin 18s linear infinite;
-    }
-    @keyframes spin{to{transform:rotate(360deg)}}
-    ::selection{background:var(--yellow);color:#000}
-    ::-webkit-scrollbar{width:11px}
-    ::-webkit-scrollbar-track{background:#070707}
-    ::-webkit-scrollbar-thumb{background:linear-gradient(var(--yellow),var(--amber));border-radius:99px;border:2px solid #070707}
-    a{color:inherit;text-decoration:none}
-    img{max-width:100%;display:block}
-    .container{width:min(1180px, calc(100% - 40px));margin-inline:auto;position:relative;z-index:2}
-    .preloader{
-      position:fixed;inset:0;background:#040404;z-index:99;display:grid;place-items:center;transition:opacity .65s ease, visibility .65s ease;
-    }
-    .preloader.hide{opacity:0;visibility:hidden}
-    .loader-logo{font-size:clamp(42px,8vw,92px);font-weight:900;letter-spacing:8px;color:transparent;-webkit-text-stroke:1px rgba(255,212,0,.75);position:relative;overflow:hidden}
-    .loader-logo::after{content:"AYLAL";position:absolute;inset:0;color:var(--yellow);clip-path:inset(0 100% 0 0);animation:load 1.4s ease forwards}
-    @keyframes load{to{clip-path:inset(0 0 0 0)}}
-    .cursor-glow{
-      position:fixed;width:340px;height:340px;border-radius:50%;pointer-events:none;z-index:1;left:0;top:0;transform:translate(-50%,-50%);
-      background:radial-gradient(circle, rgba(255,212,0,.18), rgba(255,212,0,.05) 35%, transparent 70%);filter:blur(2px);
-    }
-    header{
-      position:sticky;top:0;z-index:20;
-      backdrop-filter:blur(18px);
-      background:rgba(5,5,5,.72);
-      border-bottom:1px solid var(--line);
-    }
-    .nav{display:flex;align-items:center;justify-content:space-between;min-height:78px;gap:18px}
-    .brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:1px}
-    .brand-mark{
-      width:46px;height:46px;border-radius:16px;display:grid;place-items:center;color:#000;font-weight:950;
-      background:linear-gradient(135deg,var(--yellow),var(--amber));
-      box-shadow:0 0 0 1px rgba(255,212,0,.35), 0 16px 40px rgba(255,212,0,.22);
-      position:relative;overflow:hidden;
-    }
-    .brand-mark::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-120%);animation:shine 3.2s infinite}
-    @keyframes shine{55%{transform:translateX(120%)}100%{transform:translateX(120%)}}
-    .brand small{display:block;color:var(--muted);font-size:11px;font-weight:500;letter-spacing:2px}
-    .links{display:flex;align-items:center;gap:26px;color:#d8d8d2;font-size:14px}
-    .links a{position:relative;transition:.25s}
-    .links a::after{content:"";position:absolute;right:0;left:0;bottom:-8px;height:2px;border-radius:99px;background:var(--yellow);transform:scaleX(0);transform-origin:right;transition:.25s}
-    .links a:hover{color:var(--yellow)}
-    .links a:hover::after{transform:scaleX(1)}
-    .btn{
-      border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;
-      padding:14px 22px;border-radius:999px;font-weight:900;color:#000;
-      background:linear-gradient(135deg,var(--yellow),var(--amber));
-      box-shadow:0 14px 34px rgba(255,184,0,.24);
-      transition:transform .25s ease, box-shadow .25s ease, filter .25s ease;
-      position:relative;overflow:hidden;white-space:nowrap;
-    }
-    .btn::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent,rgba(255,255,255,.7),transparent);transform:translateX(130%);transition:.6s}
-    .btn:hover{transform:translateY(-3px);box-shadow:0 22px 55px rgba(255,184,0,.34);filter:saturate(1.05)}
-    .btn:hover::before{transform:translateX(-130%)}
-    .btn.ghost{color:var(--white);background:rgba(255,255,255,.06);border:1px solid var(--line);box-shadow:none}
-    .btn.ghost:hover{border-color:rgba(255,212,0,.45);color:var(--yellow)}
-    .menu-btn{display:none;background:transparent;border:1px solid var(--line);color:var(--yellow);border-radius:14px;padding:10px 13px}
-    .hero{padding:88px 0 70px;position:relative}
-    .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:46px;align-items:center}
-    .eyebrow{display:inline-flex;align-items:center;gap:10px;padding:9px 14px;border:1px solid rgba(255,212,0,.25);border-radius:999px;color:var(--yellow);background:rgba(255,212,0,.07);font-size:13px;font-weight:800}
-    .eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--yellow);box-shadow:0 0 18px var(--yellow);animation:pulse 1.8s infinite}
-    @keyframes pulse{50%{transform:scale(1.7);opacity:.55}}
-    h1{font-size:clamp(42px,7vw,92px);line-height:1.02;margin:24px 0 18px;font-weight:950;letter-spacing:-2px}
-    .grad{color:transparent;background:linear-gradient(90deg,var(--yellow),#fff3a3,var(--amber));-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 10px 28px rgba(255,184,0,.22))}
-    .lead{color:var(--muted);font-size:clamp(15px,2vw,19px);line-height:2;max-width:680px}
-    .hero-actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px}
-    .hero-card{
-      position:relative;border:1px solid rgba(255,212,0,.20);border-radius:36px;padding:28px;min-height:560px;overflow:hidden;
-      background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.025)), radial-gradient(circle at 50% 0%, rgba(255,212,0,.22), transparent 45%);
-      box-shadow:var(--shadow);isolation:isolate;
-    }
-    .hero-card::before{content:"";position:absolute;inset:18px;border:1px dashed rgba(255,212,0,.24);border-radius:28px}
-    .map{position:absolute;inset:0;opacity:.85}
-    .route{stroke-dasharray:16 18;animation:dash 5s linear infinite;filter:drop-shadow(0 0 10px rgba(255,212,0,.85))}
-    @keyframes dash{to{stroke-dashoffset:-340}}
-    .pin{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center}
-    .pin span{width:16px;height:16px;border-radius:50%;background:var(--yellow);box-shadow:0 0 0 8px rgba(255,212,0,.13),0 0 24px rgba(255,212,0,.85)}
-    .pin b{position:absolute;top:24px;right:50%;transform:translateX(50%);background:#000;border:1px solid rgba(255,212,0,.28);color:#fff;padding:7px 10px;border-radius:999px;font-size:12px;white-space:nowrap}
-    .delivery-box{
-      position:absolute;left:38px;bottom:34px;width:186px;padding:16px;border-radius:24px;background:rgba(0,0,0,.55);border:1px solid rgba(255,212,0,.22);backdrop-filter:blur(14px);
-      animation:float 5s ease-in-out infinite;
-    }
-    @keyframes float{50%{transform:translateY(-14px)}}
-    .delivery-box strong{display:block;color:var(--yellow);margin-bottom:8px}
-    .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.10);overflow:hidden;margin-top:10px}
-    .bar i{display:block;height:100%;width:72%;border-radius:inherit;background:linear-gradient(90deg,var(--yellow),var(--amber));animation:loadbar 3s ease-in-out infinite alternate}
-    @keyframes loadbar{to{width:92%}}
-    .ticker{margin-top:62px;border-block:1px solid var(--line);background:rgba(255,212,0,.035);overflow:hidden;transform:rotate(-1deg)}
-    .ticker-track{display:flex;width:max-content;gap:38px;padding:16px 0;animation:marquee 24s linear infinite}
-    .ticker span{color:#e9e9e2;font-weight:900;letter-spacing:1px;white-space:nowrap;display:flex;align-items:center;gap:12px}
-    .ticker span::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--yellow);box-shadow:0 0 14px var(--yellow)}
-    @keyframes marquee{to{transform:translateX(50%)}}
-    section{padding:86px 0;position:relative}
-    .section-head{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:34px}
-    h2{font-size:clamp(30px,4vw,54px);font-weight:950;letter-spacing:-1px}
-    .sub{color:var(--muted);line-height:1.9;max-width:640px}
-    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-    .card{
-      position:relative;border:1px solid var(--line);border-radius:var(--radius);padding:28px;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));
-      transition:transform .35s ease,border-color .35s ease,background .35s ease;
-    }
-    .card::before{content:"";position:absolute;inset:auto -20% -45% -20%;height:170px;background:radial-gradient(circle,rgba(255,212,0,.22),transparent 65%);opacity:0;transition:.35s}
-    .card:hover{transform:translateY(-8px);border-color:rgba(255,212,0,.35);background:linear-gradient(180deg,rgba(255,212,0,.10),rgba(255,255,255,.03))}
-    .card:hover::before{opacity:1}
-    .icon{width:58px;height:58px;border-radius:19px;display:grid;place-items:center;background:linear-gradient(135deg,var(--yellow),var(--amber));color:#000;margin-bottom:20px;box-shadow:0 18px 38px rgba(255,184,0,.20)}
-    .card h3{font-size:22px;margin-bottom:10px}
-    .card p{color:var(--muted);line-height:1.9}
-    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}
-    .stat{padding:24px;border-radius:24px;border:1px solid var(--line);background:rgba(0,0,0,.32)}
-    .num{font-size:38px;font-weight:950;color:var(--yellow)}
-    .stat p{color:var(--muted);margin-top:6px}
-    .track-wrap{display:grid;grid-template-columns:.9fr 1.1fr;gap:22px;align-items:stretch}
-    .panel{border:1px solid rgba(255,212,0,.20);border-radius:34px;padding:30px;background:linear-gradient(180deg,rgba(255,212,0,.10),rgba(255,255,255,.03));box-shadow:var(--shadow)}
-    .field{display:flex;gap:10px;background:rgba(0,0,0,.42);border:1px solid var(--line);border-radius:20px;padding:8px;margin-top:18px}
-    .field input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#fff;padding:14px;font:inherit}
-    .field input::placeholder{color:#777}
-    .timeline{margin-top:24px;display:grid;gap:14px}
-    .step{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start;color:var(--muted)}
-    .dot{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,212,0,.40);margin-top:2px;position:relative}
-    .step.active .dot{background:var(--yellow);border-color:var(--yellow);box-shadow:0 0 22px rgba(255,212,0,.75)}
-    .step.active{color:#fff}
-    .step small{display:block;color:#777;margin-top:4px}
-    .cities{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
-    .city{padding:12px 16px;border-radius:999px;border:1px solid var(--line);color:#dcdcd6;background:rgba(255,255,255,.04);transition:.25s}
-    .city:hover{border-color:rgba(255,212,0,.45);color:var(--yellow);transform:translateY(-2px)}
-    .quote{font-size:17px;line-height:2;color:#e7e7e0}
-    .who{display:flex;align-items:center;gap:12px;margin-top:22px}
-    .avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--yellow),var(--amber));display:grid;place-items:center;color:#000;font-weight:950}
-    .cta{text-align:center;padding:70px 26px;border-radius:38px;border:1px solid rgba(255,212,0,.22);background:radial-gradient(circle at 50% 0%,rgba(255,212,0,.22),transparent 55%),linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.025))}
-    footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted)}
-    .footer-grid{display:flex;justify-content:space-between;gap:22px;flex-wrap:wrap;align-items:center}
-    .reveal{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s ease}
-    .reveal.in{opacity:1;transform:none}
-    @media (max-width: 980px){
-      .hero-grid,.track-wrap{grid-template-columns:1fr}
-      .hero-card{min-height:460px}
-      .grid{grid-template-columns:1fr 1fr}
-      .stats{grid-template-columns:repeat(2,1fr)}
-      .links{position:fixed;inset:78px 16px auto 16px;display:none;flex-direction:column;align-items:stretch;padding:18px;border-radius:22px;background:rgba(5,5,5,.96);border:1px solid var(--line);box-shadow:var(--shadow)}
-      .links.open{display:flex}
-      .menu-btn{display:inline-flex}
-      .section-head{display:block}
-    }
-    @media (max-width: 640px){
-      .container{width:min(100% - 26px,1180px)}
-      .hero{padding-top:54px}
-      .grid{grid-template-columns:1fr}
-      .stats{grid-template-columns:1fr}
-      .hero-actions .btn{width:100%}
-      .delivery-box{left:20px;right:20px;width:auto}
-      .brand small{display:none}
-    }
-    @media (prefers-reduced-motion: reduce){
-      *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;scroll-behavior:auto !important;transition-duration:.01ms !important}
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌊 عالم حورية البحر</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { overflow: hidden; font-family: 'Segoe UI', system-ui, sans-serif; background: #000; }
+canvas { display: block; width: 100vw; height: 100vh; }
+
+#vignette {
+  position: fixed; inset: 0; pointer-events: none; z-index: 5;
+  background: radial-gradient(ellipse at center, transparent 40%, rgba(0,20,40,0.65) 100%);
+}
+
+#ui { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+
+.panel {
+  position: absolute; pointer-events: auto;
+  background: rgba(10, 30, 50, 0.65);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(100, 200, 255, 0.35);
+  border-radius: 16px;
+  padding: 14px 18px;
+  color: #e0f4ff;
+  box-shadow: 0 8px 32px rgba(0, 20, 40, 0.55), inset 0 1px 0 rgba(150, 220, 255, 0.15);
+}
+
+#stats { top: 20px; right: 20px; font-size: 13px; font-family: monospace; min-width: 160px; }
+#stats .row { display: flex; justify-content: space-between; gap: 16px; padding: 3px 0; }
+#stats .val { color: #4dd4ff; font-weight: 700; text-shadow: 0 0 8px rgba(77,212,255,0.6); }
+#stats .label { color: #9ec8e0; }
+
+#controls-hint { bottom: 20px; left: 20px; font-size: 13px; line-height: 2; max-width: 300px; }
+#controls-hint h3 { color: #4dd4ff; margin-bottom: 10px; font-size: 14px; letter-spacing: 0.5px; }
+#controls-hint kbd {
+  background: linear-gradient(180deg, rgba(100,200,255,0.25), rgba(100,200,255,0.1));
+  border: 1px solid rgba(100,200,255,0.5);
+  border-radius: 5px; padding: 2px 7px; font-family: monospace;
+  font-size: 11px; color: #a0e0ff; margin: 0 1px;
+  box-shadow: 0 1px 0 rgba(100,200,255,0.3);
+}
+
+#buttons { bottom: 20px; right: 20px; display: flex; gap: 10px; }
+
+.btn {
+  pointer-events: auto; cursor: pointer;
+  background: linear-gradient(135deg, rgba(0,150,200,0.55), rgba(0,80,150,0.55));
+  border: 1px solid rgba(100,200,255,0.55);
+  border-radius: 12px; color: #e0f4ff;
+  padding: 12px 22px; font-size: 14px; font-weight: 600;
+  transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+  backdrop-filter: blur(10px); font-family: inherit;
+  box-shadow: 0 4px 16px rgba(0,120,200,0.35);
+  display: flex; align-items: center; gap: 8px;
+}
+.btn:hover {
+  background: linear-gradient(135deg, rgba(0,190,240,0.8), rgba(0,130,210,0.8));
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px rgba(0,180,255,0.55);
+  border-color: rgba(150,230,255,0.8);
+}
+.btn:active { transform: translateY(0) scale(0.97); }
+
+#title {
+  top: 20px; left: 20px;
+  font-size: 20px; font-weight: 700; color: #a0e8ff;
+  text-shadow: 0 0 24px rgba(100,200,255,0.9);
+  letter-spacing: 1px;
+  background: transparent; border: none; box-shadow: none; padding: 0;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+#loading {
+  position: fixed; inset: 0;
+  background: linear-gradient(180deg, #001a2e, #003355);
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: 24px; z-index: 100;
+  transition: opacity 0.9s ease;
+}
+#loading.hidden { opacity: 0; pointer-events: none; }
+#loading .spinner {
+  width: 60px; height: 60px;
+  border: 3px solid rgba(100,200,255,0.15);
+  border-top-color: #4dd4ff; border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+  box-shadow: 0 0 30px rgba(77,212,255,0.4);
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+#loading h2 { color: #a0e8ff; font-weight: 400; font-size: 16px; letter-spacing: 1px; }
+</style>
 </head>
 <body>
-  <div class="preloader" id="preloader"><div class="loader-logo">AYLAL</div></div>
-  <div class="cursor-glow" id="glow"></div>
+<div id="loading">
+  <div class="spinner"></div>
+  <h2>جاري تحميل العالم...</h2>
+</div>
 
-  <header>
-    <div class="container nav">
-      <a class="brand" href="#top" aria-label="AYLAL">
-        <span class="brand-mark">A</span>
-        <span>AYLAL<small>EXPRESS LUXE</small></span>
-      </a>
-      <nav class="links" id="links">
-        <a href="#services">الخدمات</a>
-        <a href="#tracking">تتبع الطلب</a>
-        <a href="#cities">التغطية</a>
-        <a href="#reviews">آراء الزبناء</a>
-        <a href="#contact">تواصل</a>
-      </nav>
-      <div style="display:flex;gap:10px;align-items:center">
-        <a class="btn" href="#tracking">تتبع شحنتك</a>
-        <button class="menu-btn" id="menu" aria-label="فتح القائمة">☰</button>
-      </div>
-    </div>
-  </header>
+<canvas id="game"></canvas>
+<div id="vignette"></div>
 
-  <main id="top">
-    <section class="hero">
-      <div class="container hero-grid">
-        <div class="reveal in">
-          <span class="eyebrow"><i></i> توصيل سريع، فخم، وموثوق</span>
-          <h1>AYLAL توصل<br><span class="grad">بأناقة الصقر</span><br>وبسرعة البرق</h1>
-          <p class="lead">واجهة فاخرة لشركة توصيل تجمع بين الأسود العميق والأصفر الذهبي. تجربة سلسة، تتبع لحظي، وتغطية واسعة من أكادير إلى وجدة.</p>
-          <div class="hero-actions">
-            <a class="btn" href="#contact">اطلب التوصيل الآن</a>
-            <a class="btn ghost" href="#services">اكتشف الخدمات</a>
-          </div>
-        </div>
+<div id="ui">
+  <div id="title">🌊 عالم حورية البحر</div>
+  
+  <div id="stats" class="panel">
+    <div class="row"><span class="label">FPS</span><span class="val" id="fps">0</span></div>
+    <div class="row"><span class="label">السرعة</span><span class="val" id="speed">0</span></div>
+    <div class="row"><span class="label">العمق</span><span class="val" id="depth">0</span></div>
+    <div class="row"><span class="label">الدقة</span><span class="val" id="res">-</span></div>
+  </div>
+  
+  <div id="controls-hint" class="panel">
+    <h3>🎮 التحكم</h3>
+    <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> أو الأسهم — الحركة</div>
+    <div><kbd>Space</kbd> صعود · <kbd>Q</kbd> هبوط</div>
+    <div><kbd>Shift</kbd> تسريع</div>
+    <div><kbd>الماوس</kbd> — تدوير الكاميرا</div>
+  </div>
+  
+  <div id="buttons">
+    <button class="btn" id="btnReset">↺ إعادة</button>
+    <button class="btn" id="btnFreeze">❄ تجميد</button>
+    <button class="btn" id="btnFullscreen">⛶ ملء</button>
+  </div>
+</div>
 
-        <div class="hero-card reveal in" aria-label="خريطة توصيل متحركة">
-          <svg class="map" viewBox="0 0 520 560" role="img" aria-hidden="true">
-            <defs>
-              <linearGradient id="g" x1="0" x2="1">
-                <stop offset="0" stop-color="#ffd400"/>
-                <stop offset="1" stop-color="#ff9d00"/>
-              </linearGradient>
-            </defs>
-            <path d="M50 430 C130 350 105 235 210 210 S385 145 455 75" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="18" stroke-linecap="round"/>
-            <path class="route" d="M50 430 C130 350 105 235 210 210 S385 145 455 75" fill="none" stroke="url(#g)" stroke-width="7" stroke-linecap="round"/>
-            <g opacity=".28" stroke="rgba(255,255,255,.22)">
-              <path d="M80 90h360M80 170h360M80 250h360M80 330h360M80 410h360M150 40v480M250 40v480M350 40v480"/>
-            </g>
-          </svg>
-          <div class="pin" style="right:12%;top:14%"><span></span><b>وجدة</b></div>
-          <div class="pin" style="right:42%;top:37%"><span></span><b>الدار البيضاء</b></div>
-          <div class="pin" style="right:70%;bottom:12%"><span></span><b>أكادير</b></div>
-          <div class="delivery-box">
-            <strong>شحنة AYLAL #A2481</strong>
-            <span style="color:var(--muted);font-size:13px;line-height:1.8">في الطريق إليك — الوصول المتوقع اليوم قبل 8 مساءً</span>
-            <div class="bar"><i></i></div>
-          </div>
-        </div>
-      </div>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
 
-      <div class="ticker" aria-hidden="true">
-        <div class="ticker-track">
-          <span>توصيل في نفس اليوم</span><span>تتبع لحظي</span><span>دفع عند الاستلام</span><span>تغليف فاخر</span><span>دعم 24/7</span><span>AYLAL EXPRESS</span>
-          <span>توصيل في نفس اليوم</span><span>تتبع لحظي</span><span>دفع عند الاستلام</span><span>تغليف فاخر</span><span>دعم 24/7</span><span>AYLAL EXPRESS</span>
-        </div>
-      </div>
-    </section>
+<script type="module">
+import * as THREE from 'three';
 
-    <section id="services">
-      <div class="container">
-        <div class="section-head reveal">
-          <div>
-            <span class="eyebrow"><i></i> خدماتنا</span>
-            <h2>حلول توصيل <span class="grad">فاخرة وسريعة</span></h2>
-          </div>
-          <p class="sub">صممنا AYLAL باش تجمع بين القوة، السلاسة، والثقة: من الطلب حتى التسليم بكل أناقة.</p>
-        </div>
-        <div class="grid">
-          <article class="card reveal"><div class="icon">⚡</div><h3>توصيل سريع</h3><p>توصيل داخل المدينة في أقل من 120 دقيقة، وتوصيل بين المدن بجدولة مرنة وتأكيد مباشر.</p></article>
-          <article class="card reveal"><div class="icon">◉</div><h3>تتبع مباشر</h3><p>كل شحنة ليها كود تتبع، مع حالة واضحة: استلمناها، في الطريق، قربب، وتم التسليم.</p></article>
-          <article class="card reveal"><div class="icon">✦</div><h3>تغليف فاخر</h3><p>تغليف أسود وأصفر أنيق يحافظ على المنتج ويعطي إحساس علامة راقية من أول نظرة.</p></article>
-          <article class="card reveal"><div class="icon">↺</div><h3>استرجاع سهل</h3><p>إذا تبدل رأي الزبون، كنعاونوك في الاسترجاع أو التبديل بسرعة وبأقل تعقيدات.</p></article>
-          <article class="card reveal"><div class="icon">☎</div><h3>دعم 24/7</h3><p>فريق دعم جاهز للتأكيد، تغيير العنوان، أو حل أي ملاحظة في أي وقت.</p></article>
-          <article class="card reveal"><div class="icon">▣</div><h3>لوحة تحكم</h3><p>إحصائيات جاهزة للطلبات، الفرق، المدن، والأداء اليومي في مكان واحد.</p></article>
-        </div>
-        <div class="stats">
-          <div class="stat reveal"><div class="num" data-count="48">0</div><p>مدينة مغطاة</p></div>
-          <div class="stat reveal"><div class="num" data-count="12500">0</div><p>طلبية شهرياً</p></div>
-          <div class="stat reveal"><div class="num" data-count="98">0</div><p>% رضا الزبناء</p></div>
-          <div class="stat reveal"><div class="num" data-count="35">0</div><p>دقيقة متوسط التوصيل</p></div>
-        </div>
-      </div>
-    </section>
+// ═══════════════════════════════════════════════
+// RENDERER & SCENE (144Hz-ready)
+// ═══════════════════════════════════════════════
+const canvas = document.getElementById('game');
+const renderer = new THREE.WebGLRenderer({
+  canvas, antialias: true,
+  powerPreference: 'high-performance',
+  stencil: false, depth: true
+});
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.4;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-    <section id="tracking">
-      <div class="container track-wrap">
-        <div class="panel reveal">
-          <span class="eyebrow"><i></i> تتبع فوري</span>
-          <h2 style="margin-top:16px">وين وصلت <span class="grad">شحنتك؟</span></h2>
-          <p class="sub" style="margin-top:12px">دخل كود التتبع وشوف رحلة الطلبية مباشرة.</p>
-          <form class="field" id="trackForm">
-            <input id="trackInput" value="AYL-2481" aria-label="كود التتبع" />
-            <button class="btn" type="submit">تتبع</button>
-          </form>
-          <div class="timeline" id="timeline">
-            <div class="step active"><span class="dot"></span><div>تم استلام الطلب<small>الدار البيضاء — 10:24</small></div></div>
-            <div class="step active"><span class="dot"></span><div>خرجت مع المندوب<small>الفرق: MIN — 11:05</small></div></div>
-            <div class="step"><span class="dot"></span><div>في الطريق<small>التسليم المتوقع اليوم</small></div></div>
-            <div class="step"><span class="dot"></span><div>تم التسليم<small>بانتظار التأكيد</small></div></div>
-          </div>
-        </div>
-        <div class="panel reveal">
-          <span class="eyebrow"><i></i> لماذا AYLAL؟</span>
-          <h2 style="margin-top:16px">قوة في الأداء،<br><span class="grad">سلاسة في التجربة</span></h2>
-          <p class="sub" style="margin-top:14px">نحول رسائل الطلبات إلى ملفات منظمة، فرق واضحة، وأسعار محدثة — باش تركز غير على البيع ونحنا ندوزو لك التوصيل.</p>
-          <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:22px">
-            <div class="card" style="padding:20px"><h3 style="font-size:18px">أسود × أصفر</h3><p>هوية بصرية قوية تبقى في الذاكرة.</p></div>
-            <div class="card" style="padding:20px"><h3 style="font-size:18px">أنيميشن سلس</h3><p>حركات خفيفة تخلي الصفحة حية وفخمة.</p></div>
-          </div>
-        </div>
-      </div>
-    </section>
+const scene = new THREE.Scene();
+const FOG = 0x0a3a5a;
+scene.background = new THREE.Color(FOG);
+scene.fog = new THREE.FogExp2(FOG, 0.022);
 
-    <section id="cities">
-      <div class="container">
-        <div class="section-head reveal">
-          <div>
-            <span class="eyebrow"><i></i> التغطية</span>
-            <h2>من الشمال <span class="grad">إلى الجنوب</span></h2>
-          </div>
-          <p class="sub">تغطية واسعة للمدن الكبرى والوسطى، مع إمكانية توسيع حسب الطلب.</p>
-        </div>
-        <div class="cities reveal">
-          <span class="city">Casablanca</span><span class="city">Rabat</span><span class="city">Marrakech</span><span class="city">Fès</span><span class="city">Tanger</span><span class="city">Agadir</span><span class="city">Oujda</span><span class="city">Kénitra</span><span class="city">Meknès</span><span class="city">Tétouan</span><span class="city">El Jadida</span><span class="city">Nador</span><span class="city">Béni Mellal</span><span class="city">Settat</span><span class="city">Larache</span>
-        </div>
-      </div>
-    </section>
+const camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.1, 500);
 
-    <section id="reviews">
-      <div class="container grid" style="grid-template-columns:repeat(3,1fr)">
-        <article class="card reveal"><p class="quote">“التصميم فخم والتوصيل سريع بزاف. الزبناء لاحظوا الفرق من أول طلب.”</p><div class="who"><span class="avatar">س</span><div><strong>سلمى</strong><p>متجر ملابس</p></div></div></article>
-        <article class="card reveal"><p class="quote">“التتبع واضح والفرق منظمة. صارت الطلبية توصل نفس اليوم بلا مكالمات كثيرة.”</p><div class="who"><span class="avatar">ي</span><div><strong>يوسف</strong><p>علامة إلكترونيات</p></div></div></article>
-        <article class="card reveal"><p class="quote">“الأسود والأصفر خدمو علامة قوية. AYLAL ولات الطريقة الرسمية ديالنا.”</p><div class="who"><span class="avatar">م</span><div><strong>مريم</strong><p>مؤسسة AYLAL</p></div></div></article>
-      </div>
-    </section>
+// ═══════════════════════════════════════════════
+// LIGHTS
+// ═══════════════════════════════════════════════
+scene.add(new THREE.AmbientLight(0x4080b0, 0.7));
+scene.add(new THREE.HemisphereLight(0x88ddff, 0x2a3a4a, 0.7));
 
-    <section id="contact">
-      <div class="container">
-        <div class="cta reveal">
-          <span class="eyebrow"><i></i> جاهز ننطلق؟</span>
-          <h2 style="margin:18px 0">خلّي AYLAL يوصل <span class="grad">بطريقة فاخرة</span></h2>
-          <p class="sub" style="margin:0 auto 26px">ابدأ اليوم بواجهة سريعة، تتبع ذكي، وهوية قوية للتوصيل.</p>
-          <a class="btn" href="mailto:contact@aylal.ma">contact@aylal.ma</a>
-        </div>
-      </div>
-    </section>
-  </main>
+const sunLight = new THREE.DirectionalLight(0xaaddff, 2.0);
+sunLight.position.set(15, 45, 10);
+sunLight.castShadow = true;
+sunLight.shadow.mapSize.set(512, 512);
+sunLight.shadow.camera.left = -35;
+sunLight.shadow.camera.right = 35;
+sunLight.shadow.camera.top = 35;
+sunLight.shadow.camera.bottom = -35;
+sunLight.shadow.camera.far = 100;
+sunLight.shadow.bias = -0.0005;
+scene.add(sunLight);
 
-  <footer>
-    <div class="container footer-grid">
-      <div class="brand"><span class="brand-mark">A</span><span>AYLAL<small>EXPRESS LUXE</small></span></div>
-      <p>© <span id="year"></span> AYLAL — توصيل فاخر بالأسود والأصفر.</p>
-      <div style="display:flex;gap:12px;color:var(--yellow);font-weight:900"><span>Instagram</span><span>•</span><span>WhatsApp</span><span>•</span><span>TikTok</span></div>
-    </div>
-  </footer>
+const fillLight = new THREE.PointLight(0x40a0dd, 0.5, 100);
+fillLight.position.set(-15, 8, -15);
+scene.add(fillLight);
 
-  <script>
-    const preloader=document.getElementById('preloader');
-    const glow=document.getElementById('glow');
-    const menu=document.getElementById('menu');
-    const links=document.getElementById('links');
-    window.addEventListener('load',()=>setTimeout(()=>preloader.classList.add('hide'),650));
-    document.getElementById('year').textContent=new Date().getFullYear();
-    window.addEventListener('pointermove',e=>{glow.style.left=e.clientX+'px';glow.style.top=e.clientY+'px';},{passive:true});
-    menu.addEventListener('click',()=>links.classList.toggle('open'));
-    links.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>links.classList.remove('open')));
+// ═══════════════════════════════════════════════
+// WATER SURFACE (animated shader)
+// ═══════════════════════════════════════════════
+const waterGeo = new THREE.PlaneGeometry(240, 240, 40, 40);
+const waterMat = new THREE.ShaderMaterial({
+  transparent: true,
+  side: THREE.DoubleSide,
+  uniforms: {
+    uTime: { value: 0 },
+    uColor1: { value: new THREE.Color(0x6de0ff) },
+    uColor2: { value: new THREE.Color(0x005a88) }
+  },
+  vertexShader: `
+    varying vec2 vUv;
+    uniform float uTime;
+    void main() {
+      vUv = uv;
+      vec3 p = position;
+      p.z += sin(p.x * 0.25 + uTime * 1.2) * 0.4
+           + cos(p.y * 0.35 + uTime * 0.9) * 0.3
+           + sin((p.x + p.y) * 0.15 + uTime * 0.6) * 0.2;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+    }
+  `,
+  fragmentShader: `
+    varying vec2 vUv;
+    uniform float uTime;
+    uniform vec3 uColor1;
+    uniform vec3 uColor2;
+    void main() {
+      float n1 = sin(vUv.x * 28.0 + uTime * 1.0) * 0.5 + 0.5;
+      float n2 = sin(vUv.y * 22.0 + uTime * 0.8) * 0.5 + 0.5;
+      float n3 = sin((vUv.x + vUv.y) * 18.0 - uTime * 1.1) * 0.5 + 0.5;
+      float ripple = n1 * n2 * 0.5 + n3 * 0.5;
+      vec3 col = mix(uColor2, uColor1, ripple);
+      float alpha = 0.35 + ripple * 0.45;
+      gl_FragColor = vec4(col, alpha);
+    }
+  `
+});
+const water = new THREE.Mesh(waterGeo, waterMat);
+water.rotation.x = -Math.PI / 2;
+water.position.y = 25;
+scene.add(water);
 
-    const io=new IntersectionObserver(entries=>{entries.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}})},{threshold:.14});
-    document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+// ═══════════════════════════════════════════════
+// SEA FLOOR + CAUSTICS
+// ═══════════════════════════════════════════════
+const floorGeo = new THREE.PlaneGeometry(240, 240, 80, 80);
+const fPos = floorGeo.attributes.position;
+for (let i = 0; i < fPos.count; i++) {
+  const x = fPos.getX(i), y = fPos.getY(i);
+  const h = Math.sin(x * 0.08) * Math.cos(y * 0.08) * 2.5
+          + Math.sin(x * 0.25 + y * 0.18) * 0.8
+          + Math.cos(x * 0.4 - y * 0.3) * 0.4;
+  fPos.setZ(i, h);
+}
+floorGeo.computeVertexNormals();
 
-    const counters=document.querySelectorAll('[data-count]');
-    const co=new IntersectionObserver(entries=>{entries.forEach(en=>{if(!en.isIntersecting)return;const el=en.target;const end=+el.dataset.count;const dur=1300;const t0=performance.now();function tick(t){const p=Math.min((t-t0)/dur,1);const ease=1-Math.pow(1-p,3);el.textContent=Math.round(end*ease).toLocaleString('en-US');if(p<1)requestAnimationFrame(tick);}requestAnimationFrame(tick);co.unobserve(el);})},{threshold:.5});
-    counters.forEach(c=>co.observe(c));
+const floorMat = new THREE.MeshStandardMaterial({
+  color: 0x2a5548, roughness: 0.95, metalness: 0.05
+});
+const floor = new THREE.Mesh(floorGeo, floorMat);
+floor.rotation.x = -Math.PI / 2;
+floor.position.y = -15;
+floor.receiveShadow = true;
+scene.add(floor);
 
-    document.getElementById('trackForm').addEventListener('submit',e=>{
-      e.preventDefault();
-      const steps=[...document.querySelectorAll('#timeline .step')];
-      steps.forEach(s=>s.classList.remove('active'));
-      let i=0;
-      const timer=setInterval(()=>{steps[i].classList.add('active');i++;if(i>=steps.length){clearInterval(timer);steps.forEach(s=>s.classList.add('active'));}},450);
-    });
-  </script>
+const causticsMat = new THREE.ShaderMaterial({
+  transparent: true,
+  uniforms: { uTime: { value: 0 } },
+  vertexShader: `
+    varying vec2 vUv;
+    void main() {
+      vUv = uv;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }
+  `,
+  fragmentShader: `
+    varying vec2 vUv;
+    uniform float uTime;
+    void main() {
+      vec2 uv = vUv * 10.0;
+      float c1 = sin(uv.x + uTime * 0.6) * sin(uv.y + uTime * 0.8);
+      float c2 = sin(uv.x * 1.4 - uTime * 0.5) * sin(uv.y * 1.2 + uTime * 0.7);
+      float caustic = abs(c1 * c2) * 2.5;
+      caustic = pow(caustic, 1.6);
+      vec3 col = vec3(0.5, 0.9, 1.0) * caustic * 0.7;
+      gl_FragColor = vec4(col, caustic * 0.55);
+    }
+  `,
+  blending: THREE.AdditiveBlending,
+  depthWrite: false
+});
+const caustics = new THREE.Mesh(floorGeo, causticsMat);
+caustics.rotation.x = -Math.PI / 2;
+caustics.position.y = -14.92;
+scene.add(caustics);
+
+// ═══════════════════════════════════════════════
+// GOD RAYS
+// ═══════════════════════════════════════════════
+const rayMat = new THREE.MeshBasicMaterial({
+  color: 0x88ddff, transparent: true, opacity: 0.07,
+  blending: THREE.AdditiveBlending, depthWrite: false,
+  side: THREE.DoubleSide
+});
+for (let i = 0; i < 10; i++) {
+  const ray = new THREE.Mesh(
+    new THREE.ConeGeometry(2.5 + Math.random() * 2.5, 42, 7, 1, true),
+    rayMat
+  );
+  ray.position.set((Math.random() - 0.5) * 55, 4, (Math.random() - 0.5) * 55);
+  ray.userData.phase = Math.random() * Math.PI * 2;
+  ray.userData.baseOpacity = 0.04 + Math.random() * 0.06;
+  scene.add(ray);
+}
+
+// ═══════════════════════════════════════════════
+// PARTICLES: bubbles + marine snow
+// ═══════════════════════════════════════════════
+function makeParticles(count, size, color, opacity, spreadY, speedMin, speedMax) {
+  const geo = new THREE.BufferGeometry();
+  const positions = new Float32Array(count * 3);
+  const speeds = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    positions[i * 3]     = (Math.random() - 0.5) * 100;
+    positions[i * 3 + 1] = Math.random() * spreadY - 15;
+    positions[i * 3 + 2] = (Math.random() - 0.5) * 100;
+    speeds[i] = speedMin + Math.random() * (speedMax - speedMin);
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  const mat = new THREE.PointsMaterial({
+    color, size, transparent: true, opacity,
+    blending: THREE.AdditiveBlending, depthWrite: false,
+    sizeAttenuation: true
+  });
+  const points = new THREE.Points(geo, mat);
+  scene.add(points);
+  return { points, positions, speeds, geo, count };
+}
+
+const bubbles = makeParticles(400, 0.22, 0xbbeeff, 0.55, 42, 0.5, 2.0);
+const snow    = makeParticles(1200, 0.08, 0xffffff, 0.35, 42, 0.1, 0.4);
+
+// ═══════════════════════════════════════════════
+// SEAWEED
+// ═══════════════════════════════════════════════
+const seaweedClusters = [];
+const seaweedMat = new THREE.MeshStandardMaterial({
+  color: 0x2a7a3a, roughness: 0.8, emissive: 0x001a00, emissiveIntensity: 0.3
+});
+for (let c = 0; c < 25; c++) {
+  const cluster = new THREE.Group();
+  cluster.position.set((Math.random() - 0.5) * 90, -14.5, (Math.random() - 0.5) * 90);
+  const segCount = 4;
+  const segH = 0.7;
+  const segs = [];
+  for (let i = 0; i < segCount; i++) {
+    const seg = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.09 * (1 - i / segCount * 0.4), 0.1, segH, 6),
+      seaweedMat
+    );
+    seg.position.y = i * segH + segH / 2;
+    seg.castShadow = true;
+    cluster.add(seg);
+    segs.push(seg);
+  }
+  cluster.userData = { segs, phase: Math.random() * Math.PI * 2 };
+  scene.add(cluster);
+  seaweedClusters.push(cluster);
+}
+
+// ═══════════════════════════════════════════════
+// ROCKS
+// ═══════════════════════════════════════════════
+const rockMat = new THREE.MeshStandardMaterial({ color: 0x3a4a5a, roughness: 0.95 });
+for (let i = 0; i < 22; i++) {
+  const rock = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(0.7 + Math.random() * 1.8, 0),
+    rockMat
+  );
+  rock.position.set(
+    (Math.random() - 0.5) * 90,
+    -14.5 + Math.random() * 1.8,
+    (Math.random() - 0.5) * 90
+  );
+  rock.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+  rock.scale.y *= 0.5 + Math.random() * 0.6;
+  rock.castShadow = true;
+  rock.receiveShadow = true;
+  scene.add(rock);
+}
+
+// ═══════════════════════════════════════════════
+// FISH
+// ═══════════════════════════════════════════════
+const fishes = [];
+const fishColors = [0xffaa33, 0xff5577, 0x44ccff, 0xffdd44, 0xaa66ff];
+for (let i = 0; i < 22; i++) {
+  const color = fishColors[Math.floor(Math.random() * fishColors.length)];
+  const fish = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({
+    color, roughness: 0.35, metalness: 0.5,
+    emissive: color, emissiveIntensity: 0.15
+  });
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 8), mat);
+  body.scale.set(1.6, 0.75, 0.7);
+  fish.add(body);
+  const tail = new THREE.Mesh(new THREE.ConeGeometry(0.25, 0.35, 4), mat);
+  tail.position.x = -0.55;
+  tail.rotation.z = Math.PI / 2;
+  fish.add(tail);
+
+  fish.position.set((Math.random() - 0.5) * 85, (Math.random() - 0.5) * 22, (Math.random() - 0.5) * 85);
+  fish.userData = {
+    speed: 0.6 + Math.random() * 1.4,
+    phase: Math.random() * Math.PI * 2,
+    baseY: fish.position.y,
+    bob: Math.random() * 0.8 + 0.3
+  };
+  scene.add(fish);
+  fishes.push(fish);
+}
+
+// ═══════════════════════════════════════════════
+// MERMAID
+// ═══════════════════════════════════════════════
+function createMermaid() {
+  const group = new THREE.Group();
+  const parts = {};
+
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0xffd8b8, roughness: 0.5 });
+  const tailMat = new THREE.MeshStandardMaterial({
+    color: 0x00c8b8, roughness: 0.25, metalness: 0.65,
+    emissive: 0x004444, emissiveIntensity: 0.45
+  });
+  const finMat = new THREE.MeshStandardMaterial({
+    color: 0x00ffe0, roughness: 0.3, metalness: 0.5,
+    emissive: 0x009988, emissiveIntensity: 0.7,
+    transparent: true, opacity: 0.92, side: THREE.DoubleSide
+  });
+  const hairMat = new THREE.MeshStandardMaterial({
+    color: 0x3a0a4a, roughness: 0.55,
+    emissive: 0x1a0025, emissiveIntensity: 0.35
+  });
+  const shellMat = new THREE.MeshStandardMaterial({
+    color: 0xff6090, roughness: 0.3,
+    emissive: 0x440015, emissiveIntensity: 0.4
+  });
+  const eyeMat = new THREE.MeshStandardMaterial({ color: 0x101020, roughness: 0.1, metalness: 0.7 });
+
+  // Head
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.4, 32, 32), skinMat);
+  head.position.y = 0.9;
+  head.scale.set(1, 1.1, 0.95);
+  group.add(head);
+  parts.head = head;
+
+  // Eyes (front = -Z)
+  const eyeGeo = new THREE.SphereGeometry(0.06, 16, 16);
+  const eyeL = new THREE.Mesh(eyeGeo, eyeMat);
+  eyeL.position.set(-0.13, 0.95, -0.32);
+  group.add(eyeL);
+  const eyeR = eyeL.clone();
+  eyeR.position.x = 0.13;
+  group.add(eyeR);
+
+  // Hair back (covers +Z half)
+  const hairBack = new THREE.Mesh(
+    new THREE.SphereGeometry(0.45, 24, 24, 0, Math.PI, 0, Math.PI * 0.85),
+    hairMat
+  );
+  hairBack.position.y = 0.9;
+  group.add(hairBack);
+  parts.hair = hairBack;
+
+  // Hair strands
+  for (let i = 0; i < 7; i++) {
+    const strand = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.07, 0.015, 0.85 + Math.random() * 0.4, 6),
+      hairMat
+    );
+    const a = (i / 7) * Math.PI * 2;
+    strand.position.set(Math.cos(a) * 0.32, 0.35, Math.sin(a) * 0.32 + 0.12);
+    strand.rotation.x = 0.25 + Math.random() * 0.2;
+    strand.rotation.z = (Math.random() - 0.5) * 0.3;
+    strand.userData.phase = Math.random() * Math.PI * 2;
+    group.add(strand);
+  }
+
+  // Torso
+  const torso = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.3, 0.25, 0.7, 24),
+    skinMat
+  );
+  torso.position.y = 0.35;
+  group.add(torso);
+  parts.torso = torso;
+
+  // Shell top
+  const shellL = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 12), shellMat);
+  shellL.position.set(-0.12, 0.5, -0.27);
+  shellL.scale.set(1, 0.75, 0.5);
+  group.add(shellL);
+  const shellR = shellL.clone();
+  shellR.position.x = 0.12;
+  group.add(shellR);
+
+  // Arms
+  const armGeo = new THREE.CylinderGeometry(0.075, 0.06, 0.7, 12);
+  const armL = new THREE.Mesh(armGeo, skinMat);
+  armL.position.set(-0.36, 0.35, 0);
+  armL.rotation.z = 0.22;
+  armL.rotation.x = 0.15;
+  group.add(armL);
+  parts.armL = armL;
+
+  const armR = armL.clone();
+  armR.position.x = 0.36;
+  armR.rotation.z = -0.22;
+  group.add(armR);
+  parts.armR = armR;
+
+  // Forearms
+  const foreGeo = new THREE.CylinderGeometry(0.06, 0.045, 0.55, 10);
+  const foreL = new THREE.Mesh(foreGeo, skinMat);
+  foreL.position.set(-0.51, -0.02, -0.05);
+  foreL.rotation.z = -0.35;
+  foreL.rotation.x = 0.25;
+  group.add(foreL);
+  parts.foreL = foreL;
+  const foreR = foreL.clone();
+  foreR.position.x = 0.51;
+  foreR.rotation.z = 0.35;
+  group.add(foreR);
+  parts.foreR = foreR;
+
+  // Tail segments
+  const tailSegs = [];
+  const tailCount = 8;
+  for (let i = 0; i < tailCount; i++) {
+    const t = i / tailCount;
+    const r1 = 0.26 - t * 0.16;
+    const r2 = 0.26 - (t + 1 / tailCount) * 0.16;
+    const seg = new THREE.Mesh(
+      new THREE.CylinderGeometry(r1, Math.max(0.05, r2), 0.28, 16),
+      tailMat
+    );
+    seg.position.y = -0.05 - i * 0.26;
+    seg.castShadow = true;
+    group.add(seg);
+    tailSegs.push(seg);
+  }
+  parts.tail = tailSegs;
+
+  // Tail fin (in XZ plane, extending back)
+  const shape = new THREE.Shape();
+  shape.moveTo(0, 0);
+  shape.bezierCurveTo(0.32, 0.15, 0.55, 0.75, 0.44, 1.15);
+  shape.bezierCurveTo(0.28, 1.32, 0.12, 1.12, 0, 1.22);
+  shape.bezierCurveTo(-0.12, 1.12, -0.28, 1.32, -0.44, 1.15);
+  shape.bezierCurveTo(-0.55, 0.75, -0.32, 0.15, 0, 0);
+
+  const finGeo = new THREE.ShapeGeometry(shape);
+  const fin = new THREE.Mesh(finGeo, finMat);
+  fin.position.y = -0.05 - tailCount * 0.26;
+  fin.rotation.x = Math.PI / 2;
+  group.add(fin);
+  parts.fin = fin;
+
+  // Aura glow
+  const glow = new THREE.Mesh(
+    new THREE.SphereGeometry(1.3, 16, 16),
+    new THREE.MeshBasicMaterial({
+      color: 0x88ffff, transparent: true, opacity: 0.05,
+      blending: THREE.AdditiveBlending, depthWrite: false
+    })
+  );
+  glow.position.y = 0.2;
+  group.add(glow);
+
+  // Shadows
+  group.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+
+  return { group, parts };
+}
+
+const mermaid = createMermaid();
+scene.add(mermaid.group);
+
+// ═══════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════
+const state = {
+  pos: new THREE.Vector3(0, 5, 0),
+  vel: new THREE.Vector3(),
+  theta: 0,
+  phi: 0.35,
+  radius: 7.5,
+  bank: 0,
+  frozen: false,
+  time: 0
+};
+
+// ═══════════════════════════════════════════════
+// INPUT
+// ═══════════════════════════════════════════════
+const keys = {};
+addEventListener('keydown', e => {
+  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+  keys[e.code] = true;
+});
+addEventListener('keyup', e => { keys[e.code] = false; });
+
+let mouseDown = false, lastX = 0, lastY = 0;
+canvas.addEventListener('mousedown', e => { mouseDown = true; lastX = e.clientX; lastY = e.clientY; });
+addEventListener('mouseup', () => mouseDown = false);
+addEventListener('mousemove', e => {
+  if (!mouseDown) return;
+  const dx = e.clientX - lastX, dy = e.clientY - lastY;
+  lastX = e.clientX; lastY = e.clientY;
+  state.theta -= dx * 0.005;
+  state.phi = Math.max(-0.3, Math.min(1.3, state.phi + dy * 0.005));
+});
+
+canvas.addEventListener('touchstart', e => {
+  mouseDown = true;
+  lastX = e.touches[0].clientX;
+  lastY = e.touches[0].clientY;
+}, { passive: true });
+canvas.addEventListener('touchend', () => mouseDown = false);
+canvas.addEventListener('touchmove', e => {
+  if (!mouseDown) return;
+  const dx = e.touches[0].clientX - lastX;
+  const dy = e.touches[0].clientY - lastY;
+  lastX = e.touches[0].clientX;
+  lastY = e.touches[0].clientY;
+  state.theta -= dx * 0.006;
+  state.phi = Math.max(-0.3, Math.min(1.3, state.phi + dy * 0.006));
+}, { passive: true });
+
+// ═══════════════════════════════════════════════
+// UPDATE: physics (delta-time based → smooth at any Hz)
+// ═══════════════════════════════════════════════
+const _forward = new THREE.Vector3();
+const _right = new THREE.Vector3();
+const _move = new THREE.Vector3();
+const _zero = new THREE.Vector3();
+
+function updatePhysics(dt) {
+  if (state.frozen) {
+    state.vel.lerp(_zero, 1 - Math.exp(-6 * dt));
+    state.bank = THREE.MathUtils.lerp(state.bank, 0, 1 - Math.exp(-5 * dt));
+    return;
+  }
+
+  _forward.set(-Math.sin(state.theta), 0, -Math.cos(state.theta));
+  _right.set(Math.cos(state.theta), 0, -Math.sin(state.theta));
+  _move.set(0, 0, 0);
+
+  if (keys['KeyW'] || keys['ArrowUp'])    _move.add(_forward);
+  if (keys['KeyS'] || keys['ArrowDown'])  _move.sub(_forward);
+  if (keys['KeyD'] || keys['ArrowRight']) _move.add(_right);
+  if (keys['KeyA'] || keys['ArrowLeft'])  _move.sub(_right);
+  if (keys['Space'])                      _move.y += 1;
+  if (keys['KeyQ'] || keys['ControlLeft'])_move.y -= 1;
+
+  const boosting = keys['ShiftLeft'] || keys['ShiftRight'];
+  const maxSpeed = boosting ? 13 : 6.5;
+
+  if (_move.lengthSq() > 0) {
+    _move.normalize().multiplyScalar(maxSpeed);
+    state.vel.lerp(_move, 1 - Math.exp(-8 * dt));
+  } else {
+    state.vel.lerp(_zero, 1 - Math.exp(-3.5 * dt));
+  }
+
+  state.pos.addScaledVector(state.vel, dt);
+  state.pos.y = Math.max(-11, Math.min(21, state.pos.y));
+  const B = 45;
+  state.pos.x = Math.max(-B, Math.min(B, state.pos.x));
+  state.pos.z = Math.max(-B, Math.min(B, state.pos.z));
+
+  // Banking for strafing
+  const strafe = (keys['KeyD'] ? 1 : 0) - (keys['KeyA'] ? 1 : 0);
+  state.bank = THREE.MathUtils.lerp(state.bank, strafe * 0.28, 1 - Math.exp(-5 * dt));
+}
+
+// ═══════════════════════════════════════════════
+// UPDATE: mermaid animation
+// ═══════════════════════════════════════════════
+function updateMermaid(dt) {
+  const g = mermaid.group;
+  const p = mermaid.parts;
+  const t = state.time;
+
+  const floatY = Math.sin(t * 1.3) * 0.09;
+  g.position.set(state.pos.x, state.pos.y + 0.35 + floatY, state.pos.z);
+  g.rotation.y = state.theta;
+  g.rotation.z = state.bank;
+  g.rotation.x = state.vel.length() > 0.3 ? 0.12 : 0; // slight forward lean when swimming
+
+  const speed = state.vel.length();
+  const freq = 2.2 + speed * 0.35;
+  const amp = 0.08 + speed * 0.018;
+
+  // Tail undulation
+  for (let i = 0; i < p.tail.length; i++) {
+    p.tail[i].rotation.x = Math.sin(t * freq - i * 0.55) * amp;
+  }
+  if (p.fin) p.fin.rotation.z = Math.sin(t * freq - 4.3) * 0.25;
+
+  // Arms sway
+  if (p.armL) p.armL.rotation.x = 0.15 + Math.sin(t * 0.8) * 0.12;
+  if (p.armR) p.armR.rotation.x = 0.15 + Math.sin(t * 0.8 + 0.4) * 0.12;
+  if (p.foreL) p.foreL.rotation.x = 0.25 + Math.sin(t * 0.9 + 0.2) * 0.1;
+  if (p.foreR) p.foreR.rotation.x = 0.25 + Math.sin(t * 0.9 + 0.6) * 0.1;
+
+  // Head bob
+  if (p.head) p.head.position.y = 0.9 + Math.sin(t * 0.9) * 0.025;
+}
+
+// ═══════════════════════════════════════════════
+// UPDATE: camera
+// ═══════════════════════════════════════════════
+const _camTarget = new THREE.Vector3();
+function updateCamera(dt) {
+  _camTarget.copy(state.pos);
+  _camTarget.y += 0.3;
+
+  const cp = Math.cos(state.phi);
+  const tx = _camTarget.x + Math.sin(state.theta) * cp * state.radius;
+  const ty = _camTarget.y + Math.sin(state.phi) * state.radius;
+  const tz = _camTarget.z + Math.cos(state.theta) * cp * state.radius;
+
+  const k = 1 - Math.exp(-7 * dt);
+  camera.position.x += (tx - camera.position.x) * k;
+  camera.position.y += (ty - camera.position.y) * k;
+  camera.position.z += (tz - camera.position.z) * k;
+
+  camera.lookAt(_camTarget);
+}
+
+// ═══════════════════════════════════════════════
+// UPDATE: environment
+// ═══════════════════════════════════════════════
+function updateEnvironment(dt) {
+  const t = state.time;
+
+  waterMat.uniforms.uTime.value = t;
+  causticsMat.uniforms.uTime.value = t;
+
+  // Bubbles rising
+  {
+    const { positions, speeds, geo, count } = bubbles;
+    for (let i = 0; i < count; i++) {
+      const idx = i * 3 + 1;
+      positions[idx] += speeds[i] * dt * 1.2;
+      if (positions[idx] > 24) {
+        positions[idx] = -14;
+        positions[i * 3] = state.pos.x + (Math.random() - 0.5) * 60;
+        positions[i * 3 + 2] = state.pos.z + (Math.random() - 0.5) * 60;
+      }
+    }
+    geo.attributes.position.needsUpdate = true;
+  }
+
+  // Marine snow drift
+  {
+    const { positions, speeds, geo, count } = snow;
+    for (let i = 0; i < count; i++) {
+      positions[i * 3]     += Math.sin(t + i) * speeds[i] * dt * 0.5;
+      positions[i * 3 + 1] -= speeds[i] * dt * 0.3;
+      positions[i * 3 + 2] += Math.cos(t + i) * speeds[i] * dt * 0.5;
+      if (positions[i * 3 + 1] < -14) positions[i * 3 + 1] = 24;
+    }
+    geo.attributes.position.needsUpdate = true;
+  }
+
+  // Fish swim
+  for (const f of fishes) {
+    const d = f.userData;
+    f.position.x += Math.cos(d.phase + t * d.speed) * dt * 1.5;
+    f.position.z += Math.sin(d.phase + t * d.speed) * dt * 1.5;
+    f.position.y = d.baseY + Math.sin(t * 0.5 + d.phase) * d.bob;
+    f.rotation.y = d.phase + t * d.speed + Math.PI / 2;
+    // wrap
+    if (f.position.x > 50) f.position.x = -50;
+    if (f.position.x < -50) f.position.x = 50;
+    if (f.position.z > 50) f.position.z = -50;
+    if (f.position.z < -50) f.position.z = 50;
+  }
+
+  // Seaweed sway
+  for (const c of seaweedClusters) {
+    const { segs, phase } = c.userData;
+    for (let i = 0; i < segs.length; i++) {
+      segs[i].rotation.z = Math.sin(t * 1.5 + phase + i * 0.35) * 0.18;
+      segs[i].rotation.x = Math.cos(t * 1.2 + phase + i * 0.35) * 0.12;
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════
+// STATS
+// ═══════════════════════════════════════════════
+const fpsEl = document.getElementById('fps');
+const speedEl = document.getElementById('speed');
+const depthEl = document.getElementById('depth');
+const resEl = document.getElementById('res');
+resEl.textContent = `${innerWidth}×${innerHeight} @${devicePixelRatio.toFixed(1)}x`;
+
+let frames = 0, fpsTime = performance.now(), currentFps = 0;
+
+function updateStats(now) {
+  frames++;
+  if (now - fpsTime >= 500) {
+    currentFps = Math.round(frames * 1000 / (now - fpsTime));
+    frames = 0;
+    fpsTime = now;
+    fpsEl.textContent = currentFps;
+    // Adaptive quality: if below 90 fps, reduce pixel ratio
+    if (currentFps < 90 && renderer.getPixelRatio() > 1) {
+      renderer.setPixelRatio(Math.max(1, renderer.getPixelRatio() - 0.25));
+    }
+  }
+  speedEl.textContent = state.vel.length().toFixed(1);
+  depthEl.textContent = (25 - state.pos.y).toFixed(1) + 'م';
+}
+
+// ═══════════════════════════════════════════════
+// BUTTONS
+// ═══════════════════════════════════════════════
+document.getElementById('btnReset').onclick = () => {
+  state.pos.set(0, 5, 0);
+  state.vel.set(0, 0, 0);
+  state.theta = 0;
+  state.phi = 0.35;
+  state.bank = 0;
+};
+
+document.getElementById('btnFreeze').onclick = e => {
+  state.frozen = !state.frozen;
+  e.currentTarget.textContent = state.frozen ? '▶ استئناف' : '❄ تجميد';
+};
+
+document.getElementById('btnFullscreen').onclick = () => {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+  else document.exitFullscreen();
+};
+
+// ═══════════════════════════════════════════════
+// RESIZE
+// ═══════════════════════════════════════════════
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  resEl.textContent = `${innerWidth}×${innerHeight} @${devicePixelRatio.toFixed(1)}x`;
+});
+
+// ═══════════════════════════════════════════════
+// MAIN LOOP (144Hz-friendly: delta-time based)
+// ═══════════════════════════════════════════════
+// Set camera initial position
+camera.position.set(0, 8, 10);
+camera.lookAt(0, 5, 0);
+
+let lastTime = performance.now();
+
+function animate(now) {
+  requestAnimationFrame(animate);
+
+  const dt = Math.min((now - lastTime) / 1000, 0.1);
+  lastTime = now;
+
+  state.time += dt;
+
+  updatePhysics(dt);
+  updateMermaid(dt);
+  updateCamera(dt);
+  updateEnvironment(dt);
+
+  renderer.render(scene, camera);
+  updateStats(now);
+}
+
+// Hide loading screen
+requestAnimationFrame(() => {
+  setTimeout(() => {
+    document.getElementById('loading').classList.add('hidden');
+  }, 300);
+});
+
+requestAnimationFrame(animate);
+</script>
 </body>
 </html>
