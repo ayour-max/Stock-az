@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AYLAL — توصيل فاخر</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ============ RESET ============ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#050505;
+  --bg2:#0b0b0b;
+  --card:#0e0e0e;
+  --line:rgba(255,255,255,.08);
+  --yellow:#FFD400;
+  --yellow2:#FFE94D;
+  --white:#fff;
+  --muted:#8b8b8b;
+  --ff:'Tajawal',system-ui,-apple-system,sans-serif;
+  --ff-num:'Space Grotesk',sans-serif;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg);color:var(--white);font-family:var(--ff);
+  overflow-x:hidden;-webkit-font-smoothing:antialiased;line-height:1.7;
+}
+img,svg{display:block;max-width:100%}
+a{text-decoration:none;color:inherit}
+button,input{font-family:inherit;border:none;outline:none;background:none;color:inherit}
+::selection{background:var(--yellow);color:#000}
+
+/* ============ SCROLLBAR ============ */
+::-webkit-scrollbar{width:10px}
+::-webkit-scrollbar-track{background:#0a0a0a}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--yellow),#8a7200);border-radius:10px}
+
+/* ============ NOISE ============ */
+.noise{
+  position:fixed;inset:0;pointer-events:none;z-index:2;opacity:.04;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ============ PRELOADER ============ */
+.preloader{
+  position:fixed;inset:0;z-index:9999;background:#000;
+  display:grid;place-items:center;
+  transition:opacity .9s var(--ease),visibility .9s;
+}
+.preloader.done{opacity:0;visibility:hidden}
+.pl-inner{display:flex;flex-direction:column;align-items:center;gap:28px}
+.pl-logo{font-family:var(--ff-num);font-weight:700;letter-spacing:.18em;
+  font-size:clamp(2.2rem,7vw,4.2rem);display:flex;overflow:hidden;gap:.06em}
+.pl-logo span{display:inline-block;transform:translateY(120%);
+  animation:plUp .9s var(--ease) forwards;color:var(--white)}
+.pl-logo span:nth-child(1){animation-delay:.05s}
+.pl-logo span:nth-child(2){animation-delay:.12s}
+.pl-logo span:nth-child(3){animation-delay:.19s}
+.pl-logo span:nth-child(4){animation-delay:.26s}
+.pl-logo span:nth-child(5){animation-delay:.33s;color:var(--yellow)}
+@keyframes plUp{to{transform:translateY(0)}}
+.pl-bar{width:180px;height:2px;background:rgba(255,255,255,.12);border-radius:2px;overflow:hidden}
+.pl-bar i{display:block;height:100%;width:0;background:var(--yellow);
+  animation:plBar 1.5s var(--ease) forwards;box-shadow:0 0 12px var(--yellow)}
+@keyframes plBar{to{width:100%}}
+
+/* ============ CURSOR ============ */
+.cursor,.cursor-ring{position:fixed;top:0;left:0;pointer-events:none;z-index:9998;
+  border-radius:50%;mix-blend-mode:difference}
+.cursor{width:8px;height:8px;background:var(--yellow);
+  transform:translate3d(-100px,-100px,0) translate(-50%,-50%);transition:width .3s,height .3s}
+.cursor-ring{width:38px;height:38px;border:1.5px solid rgba(255,212,0,.6);
+  transform:translate3d(-100px,-100px,0) translate(-50%,-50%);
+  transition:width .3s var(--ease),height .3s var(--ease),border-color .3s}
+.cursor-ring.hover{width:64px;height:64px;border-color:var(--yellow)}
+@media (hover:none),(pointer:coarse){.cursor,.cursor-ring{display:none}}
+
+/* ============ PROGRESS ============ */
+.progress{
+  position:fixed;top:0;left:0;right:0;height:3px;z-index:9000;
+  background:linear-gradient(90deg,var(--yellow),var(--yellow2));
+  transform:scaleX(0);transform-origin:right;box-shadow:0 0 16px rgba(255,212,0,.7);
+}
+
+/* ============ NAV ============ */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:800;
+  transition:background .5s var(--ease),backdrop-filter .5s,border-color .5s,padding .5s;
+  border-bottom:1px solid transparent;
+}
+.nav.scrolled{
+  background:rgba(5,5,5,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-color:var(--line);
+}
+.nav-inner{
+  max-width:1240px;margin:0 auto;padding:20px 24px;
+  display:flex;align-items:center;justify-content:space-between;gap:24px;
+  transition:padding .5s var(--ease);
+}
+.nav.scrolled .nav-inner{padding:14px 24px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--ff-num);
+  font-weight:700;letter-spacing:.12em;font-size:1.15rem}
+.logo-mark{color:var(--yellow);font-size:.75rem;animation:spin 9s linear infinite;
+  display:inline-block;text-shadow:0 0 14px var(--yellow)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.logo-text{background:linear-gradient(100deg,#fff 40%,var(--yellow));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.nav-links{display:flex;gap:34px;font-size:.95rem;font-weight:500}
+.nav-links a{position:relative;color:#b9b9b9;transition:color .35s}
+.nav-links a::after{
+  content:'';position:absolute;bottom:-6px;right:0;height:2px;width:0;
+  background:var(--yellow);transition:width .45s var(--ease);box-shadow:0 0 10px var(--yellow)}
+.nav-links a:hover{color:#fff}
+.nav-links a:hover::after{width:100%}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  padding:14px 30px;border-radius:999px;font-weight:700;font-size:.95rem;
+  position:relative;overflow:hidden;cursor:pointer;
+  transition:transform .4s var(--ease),box-shadow .4s var(--ease),color .3s;
+  will-change:transform;
+}
+.btn-yellow{background:var(--yellow);color:#000;box-shadow:0 8px 30px -8px rgba(255,212,0,.6)}
+.btn-yellow:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 16px 44px -8px rgba(255,212,0,.85)}
+.btn-ghost{border:1.5px solid rgba(255,255,255,.18);color:#fff}
+.btn-ghost:hover{border-color:var(--yellow);color:var(--yellow);transform:translateY(-3px)}
+.btn .ripple{
+  position:absolute;border-radius:50%;background:rgba(0,0,0,.25);
+  transform:translate(-50%,-50%) scale(0);animation:rip .7s ease-out forwards;pointer-events:none}
+.btn-ghost .ripple{background:rgba(255,212,0,.25)}
+@keyframes rip{to{transform:translate(-50%,-50%) scale(6);opacity:0}}
+.nav-cta{padding:12px 24px;font-size:.88rem}
+.burger{display:none;flex-direction:column;gap:5px;padding:8px;cursor:pointer}
+.burger span{display:block;width:24px;height:2px;background:#fff;border-radius:2px;
+  transition:transform .4s var(--ease),opacity .3s}
+.burger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.burger.open span:nth-child(2){opacity:0}
+.burger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+.mobile-menu{
+  position:fixed;top:0;right:0;left:0;z-index:790;
+  background:rgba(5,5,5,.97);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--line);
+  padding:110px 24px 40px;display:flex;flex-direction:column;gap:4px;
+  transform:translateY(-110%);transition:transform .6s var(--ease);
+}
+.mobile-menu.open{transform:translateY(0)}
+.mobile-menu a{
+  font-size:1.4rem;font-weight:700;padding:16px 0;border-bottom:1px solid var(--line);
+  opacity:0;transform:translateX(24px);transition:all .5s var(--ease)}
+.mobile-menu.open a{opacity:1;transform:none}
+.mobile-menu.open a:nth-child(1){transition-delay:.1s}
+.mobile-menu.open a:nth-child(2){transition-delay:.16s}
+.mobile-menu.open a:nth-child(3){transition-delay:.22s}
+.mobile-menu.open a:nth-child(4){transition-delay:.28s}
+
+/* ============ LAYOUT ============ */
+.container{max-width:1240px;margin:0 auto;padding:0 24px}
+section{padding:clamp(80px,11vw,140px) 0;position:relative}
+.sec-label{
+  display:inline-flex;align-items:center;gap:10px;font-size:.8rem;font-weight:700;
+  letter-spacing:.22em;color:var(--yellow);margin-bottom:18px;font-family:var(--ff-num)}
+.sec-label::before{content:'';width:28px;height:1.5px;background:var(--yellow)}
+.sec-title{
+  font-size:clamp(2rem,5.5vw,3.6rem);font-weight:900;line-height:1.15;
+  letter-spacing:-.02em;margin-bottom:18px}
+.sec-title em{font-style:normal;color:var(--yellow)}
+.sec-desc{color:var(--muted);font-size:1.05rem;max-width:520px;font-weight:400}
+.sec-head{margin-bottom:64px}
+
+/* ============ REVEAL ============ */
+.reveal{opacity:0;transform:translateY(42px);
+  transition:opacity .95s var(--ease),transform .95s var(--ease);
+  transition-delay:var(--d,0s);will-change:opacity,transform}
+.reveal.in{opacity:1;transform:none}
+.reveal-x{opacity:0;transform:translateX(48px);
+  transition:opacity .95s var(--ease),transform .95s var(--ease);
+  transition-delay:var(--d,0s)}
+.reveal-x.in{opacity:1;transform:none}
+
+/* ============ HERO ============ */
+.hero{min-height:100vh;display:flex;align-items:center;padding:140px 0 90px;overflow:hidden}
+.grid-bg{
+  position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(255,212,0,.055) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,212,0,.055) 1px,transparent 1px);
+  background-size:70px 70px;
+  -webkit-mask-image:radial-gradient(ellipse 75% 60% at 50% 40%,#000 10%,transparent 78%);
+  mask-image:radial-gradient(ellipse 75% 60% at 50% 40%,#000 10%,transparent 78%);
+}
+.orb{position:absolute;border-radius:50%;filter:blur(110px);pointer-events:none;
+  will-change:transform;transition:transform .8s var(--ease)}
+.orb1{width:520px;height:520px;background:rgba(255,212,0,.16);top:-14%;right:-8%}
+.orb2{width:420px;height:420px;background:rgba(255,212,0,.09);bottom:-18%;left:-10%}
+.hero-inner{
+  position:relative;z-index:3;max-width:1240px;margin:0 auto;padding:0 24px;
+  display:grid;grid-template-columns:1.05fr .95fr;gap:60px;align-items:center;width:100%}
+.pill{
+  display:inline-flex;align-items:center;gap:10px;padding:9px 20px;border-radius:999px;
+  background:rgba(255,212,0,.08);border:1px solid rgba(255,212,0,.28);
+  font-size:.82rem;font-weight:600;color:var(--yellow);margin-bottom:26px}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--yellow);
+  box-shadow:0 0 0 0 rgba(255,212,0,.7);animation:pulse 2s infinite}
+@keyframes pulse{
+  70%{box-shadow:0 0 0 12px rgba(255,212,0,0)}
+  100%{box-shadow:0 0 0 0 rgba(255,212,0,0)}}
+.hero-title{font-size:clamp(2.8rem,8vw,5.6rem);font-weight:900;line-height:1.02;
+  letter-spacing:-.035em;margin-bottom:26px}
+.hero-title .line{display:block;overflow:hidden;padding-bottom:.06em}
+.hero-title .line>span{display:block;transform:translateY(115%);
+  transition:transform 1.1s var(--ease)}
+body.loaded .hero-title .line:nth-child(1)>span{transition-delay:.1s;transform:none}
+body.loaded .hero-title .line:nth-child(2)>span{transition-delay:.22s;transform:none}
+body.loaded .hero-title .line:nth-child(3)>span{transition-delay:.34s;transform:none}
+.hero-title .hl{
+  color:var(--yellow);position:relative;display:inline-block;
+  text-shadow:0 0 60px rgba(255,212,0,.45)}
+.hero-title .hl::after{
+  content:'';position:absolute;bottom:.1em;right:0;left:0;height:.12em;
+  background:var(--yellow);opacity:.22;border-radius:4px;
+  transform:scaleX(0);transform-origin:right;transition:transform 1s var(--ease) .9s}
+body.loaded .hero-title .hl::after{transform:scaleX(1)}
+.hero-sub{color:#a5a5a5;font-size:1.12rem;max-width:490px;margin-bottom:38px;
+  opacity:0;transform:translateY(28px);transition:all .9s var(--ease) .55s}
+body.loaded .hero-sub{opacity:1;transform:none}
+.hero-actions{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:52px;
+  opacity:0;transform:translateY(28px);transition:all .9s var(--ease) .7s}
+body.loaded .hero-actions{opacity:1;transform:none}
+.hero-mini{display:flex;gap:44px;flex-wrap:wrap;
+  opacity:0;transform:translateY(28px);transition:all .9s var(--ease) .85s}
+body.loaded .hero-mini{opacity:1;transform:none}
+.hero-mini b{display:block;font-family:var(--ff-num);font-size:1.9rem;font-weight:700;color:#fff}
+.hero-mini span{font-size:.82rem;color:var(--muted)}
+
+/* --- HERO VISUAL --- */
+.hero-visual{position:relative;display:flex;justify-content:center;
+  opacity:0;transform:translateY(40px) scale(.96);
+  transition:all 1.2s var(--ease) .5s}
+body.loaded .hero-visual{opacity:1;transform:none}
+.vglow{position:absolute;width:420px;height:420px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,212,0,.28),transparent 68%);
+  filter:blur(40px);animation:breathe 5s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.15);opacity:.75}}
+.track-card{
+  position:relative;width:min(400px,100%);background:linear-gradient(160deg,#121212,#0a0a0a);
+  border:1px solid rgba(255,212,0,.22);border-radius:26px;padding:26px 24px;
+  box-shadow:0 40px 90px -30px rgba(0,0,0,.9),0 0 70px -30px rgba(255,212,0,.5),
+             inset 0 1px 0 rgba(255,255,255,.06);
+  animation:floaty 6s ease-in-out infinite}
+@keyframes floaty{50%{transform:translateY(-16px)}}
+.tc-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.live{display:flex;align-items:center;gap:8px;font-size:.78rem;font-weight:700;
+  color:var(--yellow);letter-spacing:.05em}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--yellow);
+  animation:pulse 1.8s infinite}
+.tc-id{font-family:var(--ff-num);font-size:.8rem;color:#6e6e6e;letter-spacing:.1em}
+.tc-route{position:relative;width:300px;height:120px;max-width:100%;margin:0 auto}
+.tc-route svg{position:absolute;inset:0;width:100%;height:100%}
+.route-path{fill:none;stroke:rgba(255,212,0,.3);stroke-width:2;stroke-dasharray:6 8;
+  animation:dash 22s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-200}}
+.route-dot{fill:var(--yellow);filter:drop-shadow(0 0 8px var(--yellow))}
+.truck-holder{
+  position:absolute;left:0;top:0;width:36px;height:36px;
+  offset-path:path("M20 90 C80 90 90 30 150 30 S220 90 280 90");
+  offset-rotate:0deg;animation:ride 5.5s linear infinite;will-change:offset-distance}
+@keyframes ride{to{offset-distance:100%}}
+.truck-holder svg{width:100%;height:100%;
+  filter:drop-shadow(0 0 12px rgba(255,212,0,.85))}
+.tc-foot{display:flex;justify-content:space-between;margin-top:22px;
+  padding-top:20px;border-top:1px solid var(--line)}
+.tc-foot div{display:flex;flex-direction:column}
+.tc-foot b{font-size:.95rem;font-weight:700}
+.tc-foot span{font-size:.75rem;color:#6b6b6b}
+.tc-foot div:last-child{text-align:left}
+.float-badge{
+  position:absolute;padding:11px 18px;border-radius:14px;font-size:.82rem;font-weight:700;
+  background:rgba(15,15,15,.9);border:1px solid rgba(255,212,0,.3);
+  backdrop-filter:blur(10px);box-shadow:0 16px 40px -14px rgba(0,0,0,.85);
+  animation:floaty 5s ease-in-out infinite;white-space:nowrap}
+.float-badge.b1{top:8%;left:-6%;color:var(--yellow);animation-delay:.6s}
+.float-badge.b2{bottom:8%;right:-6%;animation-delay:1.4s}
+
+.scroll-hint{
+  position:absolute;bottom:34px;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  font-size:.7rem;letter-spacing:.22em;color:#5c5c5c;font-family:var(--ff-num);
+  opacity:0;transition:opacity 1s var(--ease) 1.6s}
+body.loaded .scroll-hint{opacity:1}
+.scroll-hint i{width:1.5px;height:46px;background:linear-gradient(var(--yellow),transparent);
+  animation:scrollLine 2s ease-in-out infinite}
+@keyframes scrollLine{0%,100%{transform:scaleY(.4);opacity:.3}50%{transform:scaleY(1);opacity:1}}
+
+/* ============ MARQUEE ============ */
+.marquee{
+  background:var(--yellow);color:#000;padding:20px 0;overflow:hidden;
+  transform:rotate(-1.6deg) scale(1.03);margin:60px 0;
+  box-shadow:0 20px 60px -24px rgba(255,212,0,.6)}
+.marquee-track{display:flex;direction:ltr;white-space:nowrap;width:max-content;
+  animation:marq 26s linear infinite}
+.marquee-track:hover{animation-play-state:paused}
+.marquee-track span{
+  font-family:var(--ff-num);font-weight:700;font-size:1.15rem;letter-spacing:.16em;
+  padding:0 34px;display:flex;align-items:center;gap:34px}
+.marquee-track span::after{content:'◆';font-size:.65rem;opacity:.55}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+/* ============ SERVICES ============ */
+.services-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.svc-card{
+  position:relative;background:var(--card);border:1px solid var(--line);
+  border-radius:22px;padding:36px 28px;overflow:hidden;cursor:pointer;
+  transition:transform .6s var(--ease),border-color .5s,box-shadow .6s var(--ease)}
+.svc-card::before{
+  content:'';position:absolute;inset:0;opacity:0;
+  background:radial-gradient(600px circle at var(--mx,50%) var(--my,50%),
+    rgba(255,212,0,.13),transparent 45%);
+  transition:opacity .5s;pointer-events:none}
+.svc-card:hover{transform:translateY(-12px);border-color:rgba(255,212,0,.4);
+  box-shadow:0 40px 80px -40px rgba(255,212,0,.45)}
+.svc-card:hover::before{opacity:1}
+.svc-icon{
+  width:58px;height:58px;border-radius:16px;display:grid;place-items:center;
+  background:rgba(255,212,0,.1);border:1px solid rgba(255,212,0,.24);
+  margin-bottom:24px;transition:transform .6s var(--ease),background .5s}
+.svc-card:hover .svc-icon{transform:translateY(-6px) rotate(-6deg);
+  background:rgba(255,212,0,.2)}
+.svc-icon svg{width:26px;height:26px;stroke:var(--yellow);fill:none;
+  stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.svc-card h3{font-size:1.25rem;font-weight:800;margin-bottom:12px}
+.svc-card p{font-size:.92rem;color:var(--muted);line-height:1.75}
+.svc-num{
+  position:absolute;top:22px;left:24px;font-family:var(--ff-num);font-size:.78rem;
+  color:#333;font-weight:700;letter-spacing:.1em;transition:color .5s}
+.svc-card:hover .svc-num{color:var(--yellow)}
+
+/* ============ STATS ============ */
+.stats{border-block:1px solid var(--line);background:linear-gradient(180deg,#080808,#050505)}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;text-align:center}
+.stat{padding:26px 12px;position:relative}
+.stat:not(:last-child)::after{
+  content:'';position:absolute;left:0;top:18%;height:64%;width:1px;background:var(--line)}
+.stat b{display:block;font-family:var(--ff-num);font-size:clamp(2.2rem,5vw,3.4rem);
+  font-weight:700;color:var(--yellow);line-height:1;margin-bottom:12px;
+  text-shadow:0 0 44px rgba(255,212,0,.4)}
+.stat span{font-size:.9rem;color:var(--muted);font-weight:500}
+
+/* ============ TRACKING ============ */
+.track-wrap{
+  display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.track-box{
+  background:linear-gradient(150deg,#111,#090909);border:1px solid var(--line);
+  border-radius:26px;padding:34px;box-shadow:0 40px 90px -40px #000}
+.track-form{display:flex;gap:12px;margin-bottom:22px}
+.track-form input{
+  flex:1;padding:16px 22px;border-radius:14px;background:#0a0a0a;
+  border:1px solid var(--line);color:#fff;font-size:1rem;font-family:var(--ff-num);
+  transition:border-color .4s,box-shadow .4s;letter-spacing:.08em}
+.track-form input::placeholder{color:#4a4a4a;font-family:var(--ff);letter-spacing:0}
+.track-form input:focus{border-color:var(--yellow);box-shadow:0 0 0 4px rgba(255,212,0,.1)}
+.track-result{
+  max-height:0;opacity:0;overflow:hidden;
+  transition:max-height .8s var(--ease),opacity .6s var(--ease),margin .6s}
+.track-result.show{max-height:340px;opacity:1;margin-top:8px}
+.tr-progress{height:6px;border-radius:6px;background:rgba(255,255,255,.07);
+  overflow:hidden;margin-bottom:24px}
+.tr-progress i{display:block;height:100%;width:0;border-radius:6px;
+  background:linear-gradient(90deg,var(--yellow),var(--yellow2));
+  box-shadow:0 0 18px rgba(255,212,0,.8);transition:width 1.6s var(--ease)}
+.tr-steps{display:flex;flex-direction:column;gap:16px}
+.tr-step{display:flex;align-items:center;gap:14px;opacity:.35;
+  transition:opacity .5s var(--ease)}
+.tr-step.active{opacity:1}
+.tr-step .dot{width:11px;height:11px;border-radius:50%;background:#333;flex-shrink:0;
+  transition:background .5s,box-shadow .5s}
+.tr-step.active .dot{background:var(--yellow);box-shadow:0 0 0 5px rgba(255,212,0,.15)}
+.tr-step p{font-size:.94rem;font-weight:600}
+.tr-step small{color:var(--muted);font-size:.78rem;display:block;font-weight:400}
+
+/* ============ TESTIMONIALS ============ */
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.testi{
+  background:var(--card);border:1px solid var(--line);border-radius:22px;padding:32px;
+  transition:transform .6s var(--ease),border-color .5s,background .5s;position:relative}
+.testi:hover{transform:translateY(-10px);border-color:rgba(255,212,0,.35);background:#121212}
+.testi .quote{font-family:var(--ff-num);font-size:3rem;color:var(--yellow);
+  line-height:1;opacity:.35;margin-bottom:8px}
+.testi p{font-size:.98rem;color:#c4c4c4;line-height:1.85;margin-bottom:24px}
+.testi-user{display:flex;align-items:center;gap:14px}
+.avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(140deg,var(--yellow),#8a7200);color:#000;
+  font-weight:800;font-size:1rem;font-family:var(--ff-num);flex-shrink:0}
+.testi-user b{display:block;font-size:.95rem}
+.testi-user span{font-size:.78rem;color:var(--muted)}
+.stars{position:absolute;top:28px;left:28px;color:var(--yellow);font-size:.8rem;letter-spacing:2px}
+
+/* ============ CTA ============ */
+.cta-section{padding:0}
+.cta-box{
+  position:relative;overflow:hidden;border-radius:32px;padding:clamp(52px,8vw,96px) 32px;
+  background:var(--yellow);color:#000;text-align:center;
+  box-shadow:0 50px 110px -50px rgba(255,212,0,.7)}
+.cta-box::before{
+  content:'';position:absolute;inset:-50%;
+  background:repeating-linear-gradient(45deg,transparent,transparent 22px,
+    rgba(0,0,0,.045) 22px,rgba(0,0,0,.045) 44px);
+  animation:ctaShift 22s linear infinite}
+@keyframes ctaShift{to{transform:translate(44px,44px)}}
+.cta-box h2{position:relative;font-size:clamp(1.9rem,5vw,3.4rem);font-weight:900;
+  letter-spacing:-.03em;margin-bottom:18px}
+.cta-box p{position:relative;font-size:1.05rem;font-weight:500;opacity:.78;
+  max-width:520px;margin:0 auto 38px}
+.cta-box .btn{position:relative;background:#000;color:var(--yellow);
+  box-shadow:0 16px 50px -14px rgba(0,0,0,.7)}
+.cta-box .btn:hover{transform:translateY(-4px) scale(1.04);
+  box-shadow:0 24px 64px -14px rgba(0,0,0,.85)}
+
+/* ============ FOOTER ============ */
+footer{border-top:1px solid var(--line);padding:70px 0 34px;background:#040404}
+.foot-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:44px;margin-bottom:56px}
+.foot-brand p{color:var(--muted);font-size:.92rem;max-width:290px;margin-top:18px}
+.foot-col h4{font-size:.82rem;letter-spacing:.18em;color:var(--yellow);
+  margin-bottom:22px;font-weight:700;font-family:var(--ff-num)}
+.foot-col a{display:block;color:#8b8b8b;font-size:.94rem;padding:7px 0;
+  transition:color .35s,transform .35s var(--ease)}
+.foot-col a:hover{color:#fff;transform:translateX(-6px)}
+.foot-bottom{
+  display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;
+  padding-top:30px;border-top:1px solid var(--line);
+  font-size:.83rem;color:#5c5c5c}
+.foot-bottom a{color:var(--yellow);transition:opacity .3s}
+.foot-bottom a:hover{opacity:.7}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:1024px){
+  .services-grid{grid-template-columns:repeat(2,1fr)}
+  .foot-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:880px){
+  .nav-links,.nav-cta{display:none}
+  .burger{display:flex}
+  .hero-inner{grid-template-columns:1fr;gap:64px;text-align:center}
+  .hero-copy{display:flex;flex-direction:column;align-items:center}
+  .hero-sub{margin-inline:auto}
+  .hero-actions,.hero-mini{justify-content:center}
+  .stats-grid{grid-template-columns:repeat(2,1fr);gap:0}
+  .stat:nth-child(2)::after{display:none}
+  .stat:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .track-wrap{grid-template-columns:1fr;gap:44px}
+  .testi-grid{grid-template-columns:1fr}
+  .float-badge.b1{left:-2%}
+  .float-badge.b2{right:-2%}
+}
+@media (max-width:560px){
+  .services-grid{grid-template-columns:1fr}
+  .foot-grid{grid-template-columns:1fr;gap:34px}
+  .track-form{flex-direction:column}
+  .hero-mini{gap:28px}
+  .hero-mini b{font-size:1.5rem}
+  .float-badge{font-size:.72rem;padding:9px 14px}
+}
+
+/* ============ REDUCED MOTION ============ */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .reveal,.reveal-x{opacity:1;transform:none}
+  .hero-title .line>span{transform:none}
+  .hero-sub,.hero-actions,.hero-mini,.hero-visual{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ PRELOADER ============ -->
+<div class="preloader" id="preloader">
+  <div class="pl-inner">
+    <div class="pl-logo">
+      <span>A</span><span>Y</span><span>L</span><span>A</span><span>L</span>
+    </div>
+    <div class="pl-bar"><i></i></div>
+  </div>
+</div>
+
+<!-- ============ OVERLAYS ============ -->
+<div class="noise"></div>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<div class="progress" id="progress"></div>
+
+<!-- ============ NAV ============ -->
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="#home" class="logo">
+      <span class="logo-mark">◆</span>
+      <span class="logo-text">AYLAL</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#services">الخدمات</a>
+      <a href="#track">تتبع الشحنة</a>
+      <a href="#stats">أرقامنا</a>
+      <a href="#testimonials">آراء العملاء</a>
+    </nav>
+    <a href="#track" class="btn btn-yellow nav-cta">اطلب الآن</a>
+    <button class="burger" id="burger" aria-label="القائمة">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#services">الخدمات</a>
+  <a href="#track">تتبع الشحنة</a>
+  <a href="#stats">أرقامنا</a>
+  <a href="#testimonials">آراء العملاء</a>
+</div>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="home">
+  <div class="grid-bg"></div>
+  <div class="orb orb1" id="orb1"></div>
+  <div class="orb orb2" id="orb2"></div>
+
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <div class="pill"><i></i> متاحون 24/7 في جميع أنحاء المملكة</div>
+
+      <h1 class="hero-title">
+        <span class="line"><span>توصيل</span></span>
+        <span class="line"><span>بمستوى</span></span>
+        <span class="line"><span class="hl">فاخر</span></span>
+      </h1>
+
+      <p class="hero-sub">
+        AYLAL شركة توصيل تختار فيها الثقة. شحناتك تصل في الوقت، بأمان تام،
+        وبخدمة راقية تستحقها. من الباب للباب، في كل المدن.
+      </p>
+
+      <div class="hero-actions">
+        <a href="#track" class="btn btn-yellow">تتبع شحنتك</a>
+        <a href="#services" class="btn btn-ghost">اكتشف خدماتنا</a>
+      </div>
+
+      <div class="hero-mini">
+        <div><b>+12K</b><span>شحنة شهرياً</span></div>
+        <div><b>99.4%</b><span>نسبة التسليم</span></div>
+        <div><b>48h</b><span>أقصى مدة توصيل</span></div>
+      </div>
+    </div>
+
+    <!-- Visual -->
+    <div class="hero-visual">
+      <div class="vglow"></div>
+
+      <div class="track-card">
+        <div class="tc-head">
+          <span class="live"><i></i> تتبع مباشر</span>
+          <span class="tc-id">#AY-4821</span>
+        </div>
+
+        <div class="tc-route">
+          <svg viewBox="0 0 300 120" preserveAspectRatio="none">
+            <path class="route-path"
+              d="M20 90 C80 90 90 30 150 30 S220 90 280 90"/>
+            <circle class="route-dot" cx="20" cy="90" r="5"/>
+            <circle class="route-dot" cx="280" cy="90" r="5"/>
+          </svg>
+          <div class="truck-holder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#FFD400"
+                 stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 4h13v12H1z"/>
+              <path d="M14 8h4l3 3.2V16h-7z"/>
+              <circle cx="5.5" cy="18.5" r="2.4"/>
+              <circle cx="17.5" cy="18.5" r="2.4"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="tc-foot">
+          <div><b>الدار البيضاء</b><span>المصدر</span></div>
+          <div><b>الرباط</b><span>الوجهة</span></div>
+        </div>
+      </div>
+
+      <div class="float-badge b1">✓ تم التسليم في الوقت</div>
+      <div class="float-badge b2">⚡ توصيل خلال ساعتين</div>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <span>SCROLL</span>
+    <i></i>
+  </div>
+</section>
+
+<!-- ============ MARQUEE ============ -->
+<div class="marquee">
+  <div class="marquee-track">
+    <span>AYLAL DELIVERY</span><span>توصيل سريع</span>
+    <span>AYLAL DELIVERY</span><span>آمن 100%</span>
+    <span>AYLAL DELIVERY</span><span>في الوقت المحدد</span>
+    <span>AYLAL DELIVERY</span><span>تتبع مباشر</span>
+    <span>AYLAL DELIVERY</span><span>توصيل سريع</span>
+    <span>AYLAL DELIVERY</span><span>آمن 100%</span>
+    <span>AYLAL DELIVERY</span><span>في الوقت المحدد</span>
+    <span>AYLAL DELIVERY</span><span>تتبع مباشر</span>
+  </div>
+</div>
+
+<!-- ============ SERVICES ============ -->
+<section id="services">
+  <div class="container">
+    <div class="sec-head reveal">
+      <div class="sec-label">خدماتنا</div>
+      <h2 class="sec-title">كل ما تحتاجه <em>لشحن آمن</em></h2>
+      <p class="sec-desc">
+        حلول توصيل متكاملة مصممة لتناسب الأفراد والشركات، بمعايير فاخرة
+        وسرعة استثنائية.
+      </p>
+    </div>
+
+    <div class="services-grid">
+      <div class="svc-card reveal" style="--d:.05s">
+        <div class="svc-num">01</div>
+        <div class="svc-icon">
+          <svg viewBox="0 0 24 24"><path d="M1 4h13v12H1z"/><path d="M14 8h4l3 3.2V16h-7z"/>
+            <circle cx="5.5" cy="18.5" r="2.4"/><circle cx="17.5" cy="18.5" r="2.4"/></svg>
+        </div>
+        <h3>توصيل سريع</h3>
+        <p>استلام وتسليم في نفس اليوم داخل المدينة، وخلال 24 ساعة بين المدن.</p>
+      </div>
+
+      <div class="svc-card reveal" style="--d:.15s">
+        <div class="svc-num">02</div>
+        <div class="svc-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6z"/>
+            <path d="M9 12l2.2 2.2L15.5 10"/></svg>
+        </div>
+        <h3>أمان كامل</h3>
+        <p>تأمين شامل على كل شحنة، تغليف احترافي، وتتبع لحظي لكل خطوة.</p>
+      </div>
+
+      <div class="svc-card reveal" style="--d:.25s">
+        <div class="svc-num">03</div>
+        <div class="svc-icon">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/>
+            <path d="M12 7v5l3.5 2"/></svg>
+        </div>
+        <h3>التزام بالمواعيد</h3>
+        <p>نحدد لك وقت التسليم بدقة، ونبلغك بأي تغيير قبل حدوثه.</p>
+      </div>
+
+      <div class="svc-card reveal" style="--d:.35s">
+        <div class="svc-num">04</div>
+        <div class="svc-icon">
+          <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+            <path d="M8 10h8M8 13.5h5"/></svg>
+        </div>
+        <h3>دعم 24/7</h3>
+        <p>فريق خدمة العملاء متاح في أي وقت للإجابة على أسئلتك ومتابعة شحناتك.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STATS ============ -->
+<section class="stats" id="stats">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat reveal">
+        <b class="num" data-target="12400" data-suffix="+">0</b>
+        <span>شحنة سنوياً</span>
+      </div>
+      <div class="stat reveal" style="--d:.1s">
+        <b class="num" data-target="99" data-suffix="%">0</b>
+        <span>نسبة نجاح التسليم</span>
+      </div>
+      <div class="stat reveal" style="--d:.2s">
+        <b class="num" data-target="32" data-suffix="+">0</b>
+        <span>مدينة مغطاة</span>
+      </div>
+      <div class="stat reveal" style="--d:.3s">
+        <b class="num" data-target="8" data-suffix="K+">0</b>
+        <span>عميل يثق بنا</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TRACKING ============ -->
+<section id="track">
+  <div class="container">
+    <div class="track-wrap">
+      <div class="reveal-x">
+        <div class="sec-label">تتبع الشحنة</div>
+        <h2 class="sec-title">شحنتك <em>تحت السيطرة</em></h2>
+        <p class="sec-desc">
+          أدخل رقم التتبع الخاص بك واعرف مكان شحنتك في أي لحظة.
+          تحديثات لحظية، دقة عالية، وراحة بال.
+        </p>
+      </div>
+
+      <div class="track-box reveal-x" style="--d:.15s">
+        <form class="track-form" id="trackForm">
+          <input type="text" id="trackInput" placeholder="أدخل رقم التتبع (مثال: AY-4821)"
+                 autocomplete="off" />
+          <button type="submit" class="btn btn-yellow">تتبع</button>
+        </form>
+
+        <div class="track-result" id="trackResult">
+          <div class="tr-progress"><i id="trBar"></i></div>
+          <div class="tr-steps">
+            <div class="tr-step" data-step="1">
+              <span class="dot"></span>
+              <p>تم استلام الشحنة<small>الدار البيضاء — 09:12</small></p>
+            </div>
+            <div class="tr-step" data-step="2">
+              <span class="dot"></span>
+              <p>في الطريق<small>مركز التوزيع — 11:40</small></p>
+            </div>
+            <div class="tr-step" data-step="3">
+              <span class="dot"></span>
+              <p>قيد التوصيل<small>الرباط — 14:05</small></p>
+            </div>
+            <div class="tr-step" data-step="4">
+              <span class="dot"></span>
+              <p>تم التسليم<small>بانتظار التأكيد</small></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TESTIMONIALS ============ -->
+<section id="testimonials">
+  <div class="container">
+    <div class="sec-head reveal">
+      <div class="sec-label">آراء العملاء</div>
+      <h2 class="sec-title">ثقة <em>تُبنى بالتسليم</em></h2>
+    </div>
+
+    <div class="testi-grid">
+      <div class="testi reveal" style="--d:.05s">
+        <div class="stars">★★★★★</div>
+        <div class="quote">”</div>
+        <p>خدمة ممتازة وسريعة. الشحنة وصلت قبل الوقت المتوقع، والتغليف كان
+           احترافياً جداً. AYLAL غيرت نظرتي للتوصيل.</p>
+        <div class="testi-user">
+          <div class="avatar">س</div>
+          <div><b>سارة العلمي</b><span>الدار البيضاء</span></div>
+        </div>
+      </div>
+
+      <div class="testi reveal" style="--d:.15s">
+        <div class="stars">★★★★★</div>
+        <div class="quote">”</div>
+        <p>نتعامل معهم شهرياً لشحن منتجات متجرنا. التتبع المباشر والدعم
+           السريع خلّانا نرتاح تماماً. فريق محترف بمعنى الكلمة.</p>
+        <div class="testi-user">
+          <div class="avatar">ي</div>
+          <div><b>ياسين بنعمر</b><span>الرباط — صاحب متجر</span></div>
+        </div>
+      </div>
+
+      <div class="testi reveal" style="--d:.25s">
+        <div class="stars">★★★★★</div>
+        <div class="quote">”</div>
+        <p>أول مرة نستعمل خدمة توصيل ونحس بهاد المستوى من الاحترافية.
+           التزام، أمان، وتعامل راقي. أنصح بها بقوة.</p>
+        <div class="testi-user">
+          <div class="avatar">ل</div>
+          <div><b>لبنى الإدريسي</b><span>مراكش</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA ============ -->
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-box reveal">
+      <h2>جاهز تبدأ التوصيل مع AYLAL؟</h2>
+      <p>انضم لآلاف العملاء اللي اختاروا الثقة والسرعة. أول شحنة تجربة علينا.</p>
+      <a href="#track" class="btn">ابدأ الآن — مجاناً</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="container">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a href="#home" class="logo">
+          <span class="logo-mark">◆</span>
+          <span class="logo-text">AYLAL</span>
+        </a>
+        <p>شركة توصيل فاخرة، نعتني بشحناتك كما لو كانت شحناتنا. سرعة، أمان، والتزام.</p>
+      </div>
+
+      <div class="foot-col">
+        <h4>الشركة</h4>
+        <a href="#">من نحن</a>
+        <a href="#">وظائف</a>
+        <a href="#">المدونة</a>
+        <a href="#">اتصل بنا</a>
+      </div>
+
+      <div class="foot-col">
+        <h4>الخدمات</h4>
+        <a href="#services">توصيل سريع</a>
+        <a href="#services">شحن بين المدن</a>
+        <a href="#services">توصيل الشركات</a>
+        <a href="#services">تغليف احترافي</a>
+      </div>
+
+      <div class="foot-col">
+        <h4>تواصل</h4>
+        <a href="tel:+212">+212 5XX XX XX XX</a>
+        <a href="mailto:hello@aylal.ma">hello@aylal.ma</a>
+        <a href="#">الدار البيضاء، المغرب</a>
+      </div>
+    </div>
+
+    <div class="foot-bottom">
+      <span>© 2025 AYLAL. جميع الحقوق محفوظة.</span>
+      <span>صُنع بـ <a href="#">◆</a> في المغرب</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ==================================================
+   1. PRELOADER
+================================================== */
+const preloader = document.getElementById('preloader');
+
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    preloader.classList.add('done');
+    document.body.classList.add('loaded');
+    initReveal();
+  }, 1650);
+});
+
+/* ==================================================
+   2. CUSTOM CURSOR
+================================================== */
+const cursor = document.getElementById('cursor');
+const ring   = document.getElementById('cursorRing');
+const isTouch = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+
+if (!isTouch) {
+  let mx = window.innerWidth / 2, my = window.innerHeight / 2;
+  let rx = mx, ry = my;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX;
+    my = e.clientY;
+    cursor.style.transform =
+      `translate3d(${mx}px, ${my}px, 0) translate(-50%, -50%)`;
+  });
+
+  (function animateRing() {
+    rx += (mx - rx) * 0.16;
+    ry += (my - ry) * 0.16;
+    ring.style.transform =
+      `translate3d(${rx}px, ${ry}px, 0) translate(-50%, -50%)`;
+    requestAnimationFrame(animateRing);
+  })();
+
+  document.querySelectorAll('a, button, .svc-card, .testi, input')
+    .forEach(el => {
+      el.addEventListener('mouseenter', () => ring.classList.add('hover'));
+      el.addEventListener('mouseleave', () => ring.classList.remove('hover'));
+    });
+}
+
+/* ==================================================
+   3. SCROLL PROGRESS
+================================================== */
+const progress = document.getElementById('progress');
+
+let ticking = false;
+window.addEventListener('scroll', () => {
+  if (ticking) return;
+  ticking = true;
+  requestAnimationFrame(() => {
+    const doc = document.documentElement;
+    const max = doc.scrollHeight - doc.clientHeight;
+    const p = max > 0 ? doc.scrollTop / max : 0;
+    progress.style.transform = `scaleX(${p})`;
+    ticking = false;
+  });
+}, { passive: true });
+
+/* ==================================================
+   4. NAVBAR
+================================================== */
+const nav = document.getElementById('nav');
+const burger = document.getElementById('burger');
+const mobileMenu = document.getElementById('mobileMenu');
+
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 40);
+}, { passive: true });
+
+burger.addEventListener('click', () => {
+  burger.classList.toggle('open');
+  mobileMenu.classList.toggle('open');
+});
+
+mobileMenu.querySelectorAll('a').forEach(a => {
+  a.addEventListener('click', () => {
+    burger.classList.remove('open');
+    mobileMenu.classList.remove('open');
+  });
+});
+
+/* ==================================================
+   5. REVEAL ON SCROLL
+================================================== */
+let revealObserver = null;
+
+function initReveal() {
+  if (revealObserver) return;
+
+  revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in');
+        revealObserver.unobserve(entry.target);
+
+        // Trigger counters inside
+        entry.target.querySelectorAll?.('.num').forEach(runCounter);
+      }
+    });
+  }, { threshold: 0.14, rootMargin: '0px 0px -60px 0px' });
+
+  document.querySelectorAll('.reveal, .reveal-x')
+    .forEach(el => revealObserver.observe(el));
+}
+
+/* ==================================================
+   6. COUNTERS
+================================================== */
+function runCounter(el) {
+  if (el.dataset.done) return;
+  el.dataset.done = '1';
+
+  const target = parseFloat(el.dataset.target) || 0;
+  const suffix = el.dataset.suffix || '';
+  const duration = 1800;
+  const start = performance.now();
+
+  function tick(now) {
+    const t = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - t, 4); // easeOutQuart
+    const val = Math.round(target * eased);
+
+    el.textContent = (target >= 10000)
+      ? val.toLocaleString('en-US') + suffix
+      : val + suffix;
+
+    if (t < 1) requestAnimationFrame(tick);
+  }
+
+  requestAnimationFrame(tick);
+}
+
+/* ==================================================
+   7. HERO PARALLAX (orbs)
+================================================== */
+const orb1 = document.getElementById('orb1');
+const orb2 = document.getElementById('orb2');
+
+if (!isTouch) {
+  window.addEventListener('mousemove', e => {
+    const cx = (e.clientX / window.innerWidth - 0.5) * 2;
+    const cy = (e.clientY / window.innerHeight - 0.5) * 2;
+
+    orb1.style.transform = `translate3d(${cx * 38}px, ${cy * 38}px, 0)`;
+    orb2.style.transform = `translate3d(${cx * -26}px, ${cy * -26}px, 0)`;
+  });
+}
+
+/* ==================================================
+   8. BUTTON RIPPLE
+================================================== */
+document.querySelectorAll('.btn').forEach(btn => {
+  btn.addEventListener('click', function (e) {
+    const rect = this.getBoundingClientRect();
+    const ripple = document.createElement('span');
+    ripple.className = 'ripple';
+
+    const size = Math.max(rect.width, rect.height);
+    ripple.style.width = ripple.style.height = size + 'px';
+    ripple.style.left = (e.clientX - rect.left) + 'px';
+    ripple.style.top  = (e.clientY - rect.top) + 'px';
+
+    this.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 700);
+  });
+});
+
+/* ==================================================
+   9. SERVICE CARD SPOTLIGHT
+================================================== */
+document.querySelectorAll('.svc-card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const rect = card.getBoundingClientRect();
+    card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+    card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+  });
+});
+
+/* ==================================================
+   10. TRACKING FORM
+================================================== */
+const trackForm   = document.getElementById('trackForm');
+const trackInput  = document.getElementById('trackInput');
+const trackResult = document.getElementById('trackResult');
+const trBar       = document.getElementById('trBar');
+
+trackForm.addEventListener('submit', e => {
+  e.preventDefault();
+
+  if (!trackInput.value.trim()) {
+    trackInput.focus();
+    trackInput.style.borderColor = '#ff4d4d';
+    setTimeout(() => (trackInput.style.borderColor = ''), 1200);
+    return;
+  }
+
+  // Reset
+  trackResult.classList.remove('show');
+  trBar.style.width = '0%';
+  document.querySelectorAll('.tr-step').forEach(s => s.classList.remove('active'));
+
+  setTimeout(() => {
+    trackResult.classList.add('show');
+    setTimeout(() => { trBar.style.width = '78%'; }, 120);
+
+    // Reveal steps sequentially
+    document.querySelectorAll('.tr-step').forEach((step, i) => {
+      setTimeout(() => step.classList.add('active'), 350 + i * 420);
+    });
+  }, 220);
+});
+
+/* ==================================================
+   11. SMOOTH ANCHOR OFFSET (fixed navbar)
+================================================== */
+document.querySelectorAll('a[href^="#"]').forEach(link => {
+  link.addEventListener('click', e => {
+    const id = link.getAttribute('href');
+    if (!id || id === '#') return;
+
+    const target = document.querySelector(id);
+    if (!target) return;
+
+    e.preventDefault();
+    const y = target.getBoundingClientRect().top + window.scrollY - 90;
+    window.scrollTo({ top: y, behavior: 'smooth' });
+  });
+});
+</script>
+</body>
+</html>
